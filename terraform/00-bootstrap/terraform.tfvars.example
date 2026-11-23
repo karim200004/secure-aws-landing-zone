@@ -1,0 +1,26 @@
+# Copy this file to terraform.tfvars and replace the placeholder values.
+# terraform.tfvars is gitignored because it contains personal email addresses.
+
+aws_region  = "us-east-1"
+project_name = "Secure-AWS-Landing-Zone"
+
+account_owner = "kareemkhalil617@gmail.com"
+cost_center   = "CC-1001"
+
+# Gmail plus aliases are unique addresses that all deliver to the same inbox.
+account_emails = {
+  log_archive      = "kareemkhalil617+aws-log-archive@gmail.com"
+  security_tooling = "kareemkhalil617+aws-security-tooling@gmail.com"
+  shared_services  = "kareemkhalil617+aws-shared-services@gmail.com"
+  production       = "kareemkhalil617+aws-prod@gmail.com"
+  development      = "kareemkhalil617+aws-dev@gmail.com"
+  sandbox          = "kareemkhalil617+aws-sandbox@gmail.com"
+}
+
+budget_notification_email = "kareemkhalil617@gmail.com"
+monthly_budget_usd        = 20
+
+# Enable MFA on the management account root user in the AWS console first.
+# Then change this to true. The terraform_data.root_mfa_gate resource blocks
+# plan/apply while this is false.
+root_mfa_confirmed = false
