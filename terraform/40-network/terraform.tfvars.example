@@ -1,0 +1,16 @@
+# Copy this file to terraform.tfvars and replace the placeholders.
+
+aws_region = "us-east-1"
+
+account_ids = {
+  production  = "000000000000"
+  development = "000000000000"
+  sandbox     = "000000000000"
+}
+
+account_role_name = "OrganizationAccountAccessRole"
+
+# Output of terraform/20-logging: log_archive_bucket_arn
+flow_logs_bucket_arn = "arn:aws:s3:::REPLACE-WITH-LOG-ARCHIVE-BUCKET"
+
+enable_flow_logs = true

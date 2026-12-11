@@ -1,0 +1,27 @@
+# Copy this file to terraform.tfvars and replace the placeholders.
+# terraform.tfvars is gitignored.
+
+aws_region = "us-east-1"
+
+account_ids = {
+  management       = "000000000000"
+  log_archive      = "000000000000"
+  security_tooling = "000000000000"
+  shared_services  = "000000000000"
+  production       = "000000000000"
+  development      = "000000000000"
+  sandbox          = "000000000000"
+}
+
+account_role_name = "OrganizationAccountAccessRole"
+
+# Outputs from terraform/20-logging.
+log_bucket_name = "lz-log-archive-000000000000-us-east-1"
+log_kms_key_arn = "arn:aws:kms:us-east-1:000000000000:key/REPLACE-WITH-KEY-ID"
+
+cloudtrail_log_group_name = "/aws/cloudtrail/lz-org-trail"
+
+# Optional. Leave null to create the topic without an email subscription.
+alarm_email = "security@example.com"
+
+enable_config_rules = true

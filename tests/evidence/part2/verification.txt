@@ -1,0 +1,32 @@
+﻿# Part 2 evidence - captured 2026-12-03T03:46:33.2844175+02:00
+
+## Instances
+arn:aws:sso:::instance/ssoins-72234e485e3aab2f
+
+## Groups
+Developers	Cloud-Admins	Finance	Security-Team	Auditors
+
+## Permission sets and policies
+LZ-Finance [PT8H]: AWSBillingReadOnlyAccess
+LZ-Developer [PT8H]: PowerUserAccess
+LZ-Admin [PT4H]: AdministratorAccess
+LZ-Auditor [PT8H]: ReadOnlyAccess, SecurityAudit
+LZ-SecurityAudit [PT8H]: SecurityAudit, ViewOnlyAccess
+
+## Assignment matrix
+LZ-Finance -> <ACCOUNT_ID>(1)
+LZ-Developer -> <ACCOUNT_ID>(1), <ACCOUNT_ID>(1)
+LZ-Admin -> <ACCOUNT_ID>(1), <ACCOUNT_ID>(1), <ACCOUNT_ID>(2), <ACCOUNT_ID>(1), <ACCOUNT_ID>(1), <ACCOUNT_ID>(1), <ACCOUNT_ID>(1)
+LZ-Auditor -> <ACCOUNT_ID>(1), <ACCOUNT_ID>(1), <ACCOUNT_ID>(1), <ACCOUNT_ID>(1), <ACCOUNT_ID>(1), <ACCOUNT_ID>(1), <ACCOUNT_ID>(1)
+LZ-SecurityAudit -> <ACCOUNT_ID>(1), <ACCOUNT_ID>(1), <ACCOUNT_ID>(1), <ACCOUNT_ID>(1), <ACCOUNT_ID>(1), <ACCOUNT_ID>(1)
+TOTAL ASSIGNMENTS: 24
+
+## IAM users
+management: (none — temporary bootstrap user deleted 2026-12-03)
+log-archive: (none)
+security-tooling: (none)
+shared-services: (none)
+production: (none)
+development: (none)
+sandbox: (none)
+

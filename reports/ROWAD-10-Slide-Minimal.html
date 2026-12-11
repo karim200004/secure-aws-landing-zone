@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>ROWAD — Secure AWS Landing Zone</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  @font-face { font-family: 'Sys'; src: local('Inter'), local('Segoe UI Variable'), local('Segoe UI'), local('Arial'); }
+  
+  :root {
+    --ink: #0b1020;
+    --ink-soft: #334155;
+    --ink-muted: #94a3b8;
+    --brand: #0891b2;
+    --brand-light: #06b6d4;
+    --brand-soft: rgba(8,145,178,0.06);
+    --accent: #7c3aed;
+    --accent-soft: rgba(124,58,237,0.06);
+    --success: #14b8a6;
+    --success-soft: rgba(20,184,166,0.06);
+    --warn: #f59e0b;
+    --warn-soft: rgba(245,158,11,0.06);
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --shadow: 0 8px 32px rgba(11,16,32,0.06);
+    --radius: 16px;
+  }
+
+  html, body { width: 1536px; height: 864px; background: var(--surface); font-family: 'Sys', sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  
+  .slide { width: 100%; height: 100%; position: relative; page-break-after: always; overflow: hidden; background: linear-gradient(180deg, #fff 0%, #fafbfc 100%); }
+  .slide::before { content:""; position:absolute; inset:0; background-image:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%2394a3b8' fill-opacity='0.015'%3E%3Cpath d='M40 0h40v40H40V0zm0 40h40v40H40V40zm40-40h40v40H80V0z'/%3E%3C/g%3E%3C/svg%3E"); pointer-events:none; z-index:0; }
+  .slide > * { position:relative; z-index:1; }
+
+  .grid { display:grid; grid-template-columns: repeat(12,1fr); grid-template-rows: 80px 1fr 56px; gap: 32px; padding: 32px 48px; height:100%; }
+
+  /* HEADER */
+  .header { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; padding:0 8px; border-bottom:1px solid var(--border); }
+  .depi { display:flex; flex-direction:column; gap:2px; padding:8px 16px; background:var(--ink); border-radius:12px; color:#fff; }
+  .depi .logo { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:800; }
+  .depi .logo::before { content:""; width:28px; height:28px; background:linear-gradient(135deg,var(--brand),var(--accent)); border-radius:8px; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/%3E%3C/svg%3E") center/contain no-repeat; }
+  .depi .tag { font-size:8px; font-weight:600; letter-spacing:1.5px; color:var(--brand-light); text-transform:uppercase; }
+  .depi .track { font-size:9px; opacity:.6; }
+  .title { flex:1; text-align:center; }
+  .title h1 { font-size:26px; font-weight:800; color:var(--ink); letter-spacing:-0.5px; background:linear-gradient(90deg,var(--ink),var(--brand)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .title p { font-size:12px; color:var(--ink-muted); margin-top:2px; font-weight:400; }
+  .counter { font-size:13px; font-weight:700; color:var(--ink-muted); }
+
+  /* FOOTER */
+  .footer { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; padding:8px; border-top:1px solid var(--border); font-size:9px; color:var(--ink-muted); }
+
+  /* CARDS */
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:28px; height:100%; display:flex; flex-direction:column; }
+  .card-header { display:flex; align-items:center; gap:14px; margin-bottom:20px; }
+  .icon { width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+  .icon-b { background:var(--brand-soft); color:var(--brand); }
+  .icon-a { background:var(--accent-soft); color:var(--accent); }
+  .icon-s { background:var(--success-soft); color:var(--success); }
+  .icon-w { background:var(--warn-soft); color:var(--warn); }
+  .card h2 { font-size:17px; font-weight:700; color:var(--ink); letter-spacing:-0.2px; }
+
+  /* KPI */
+  .kpi-row { display:flex; gap:16px; margin-bottom:24px; }
+  .kpi { flex:1; text-align:center; padding:24px; background:var(--surface); border:1px solid var(--border); border-radius:12px; }
+  .kpi.v { font-size:40px; font-weight:800; line-height:1; letter-spacing:-1px; background:linear-gradient(135deg,var(--ink),var(--brand)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .kpi.l { font-size:11px; font-weight:500; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.5px; margin-top:6px; }
+  .kpi.s .v { background:linear-gradient(135deg,var(--success),#0d9488); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .kpi.a .v { background:linear-gradient(135deg,var(--brand),var(--accent)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+
+  /* SIMPLE LIST */
+  .list { display:flex; flex-direction:column; gap:14px; flex:1; }
+  .item { display:flex; gap:16px; padding:16px; background:#f8fafc; border:1px solid var(--border); border-radius:10px; font-size:13px; line-height:1.6; color:var(--ink-soft); }
+  .dot { width:10px; height:10px; border-radius:50%; margin-top:5px; flex-shrink:0; }
+  .dot-b { background:var(--brand); box-shadow:0 0 0 3px var(--brand-soft); }
+  .dot-a { background:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+  .dot-s { background:var(--success); box-shadow:0 0 0 3px var(--success-soft); }
+  .dot-w { background:var(--warn); box-shadow:0 0 0 3px var(--warn-soft); }
+  .item strong { color:var(--ink); font-weight:700; }
+
+  /* ROADMAP */
+  .roadmap { display:flex; flex-direction:column; gap:18px; flex:1; }
+  .phase { display:grid; grid-template-columns:60px 1fr; gap:20px; align-items:start; }
+  .pm { display:flex; flex-direction:column; align-items:center; position:relative; }
+  .pm::after { content:""; position:absolute; top:56px; bottom:-18px; left:50%; transform:translateX(-50%); width:3px; background:linear-gradient(180deg,var(--brand) 50%,var(--border) 100%); border-radius:2px; }
+  .phase:last-child .pm::after { display:none; }
+  .pc { width:56px; height:56px; border-radius:50%; background:var(--surface); border:3px solid var(--brand); display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800; color:var(--brand); box-shadow:0 0 0 4px var(--surface), 0 8px 24px rgba(8,145,178,0.2); }
+  .ph { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px 24px; min-height:80px; display:flex; flex-direction:column; justify-content:center; }
+  .phn { font-size:11px; font-weight:800; color:var(--brand); background:var(--brand-soft); padding:4px 12px; border-radius:999px; letter-spacing:0.5px; display:inline-block; margin-bottom:10px; }
+  .phnm { font-size:16px; font-weight:700; color:var(--ink); letter-spacing:-0.2px; margin-bottom:10px; }
+  .tags { display:flex; flex-wrap:wrap; gap:8px; }
+  .tag { font-size:10px; font-weight:600; padding:5px 12px; border-radius:999px; border:1px solid var(--border); background:#f8fafc; color:var(--ink-muted); }
+  .tag.b { background:var(--brand-soft); color:var(--brand); border-color:rgba(8,145,178,0.2); }
+  .tag.a { background:var(--accent-soft); color:var(--accent); border-color:rgba(124,58,237,0.2); }
+  .tag.i { background:rgba(6,182,212,0.08); color:var(--brand-light); border-color:rgba(6,182,212,0.15); }
+  .tag.w { background:var(--warn-soft); color:var(--warn); border-color:rgba(245,158,11,0.2); }
+  .tag.s { background:var(--success-soft); color:var(--success); border-color:rgba(20,184,166,0.2); }
+
+  /* ARCH */
+  .arch { display:flex; flex-direction:column; gap:10px; flex:1; }
+  .al { display:grid; grid-template-columns:48px 1fr; gap:16px; align-items:center; padding:16px 20px; background:#f8fafc; border:1px solid var(--border); border-radius:10px; font-size:13px; }
+  .al .ico { width:48px; height:48px; border-radius:10px; background:var(--surface); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:20px; }
+  .al .ttl { font-weight:700; color:var(--ink); }
+  .al .dsc { color:var(--ink-muted); font-size:11px; margin-top:2px; }
+  .ac { text-align:center; color:var(--brand); opacity:.4; font-size:20px; height:14px; }
+
+  /* TABLE MINI */
+  table.mini { width:100%; border-collapse:collapse; font-size:11px; }
+  table.mini th, table.mini td { padding:8px 10px; text-align:right; border-bottom:1px solid var(--border); }
+  table.mini th { color:var(--brand); font-weight:600; background:#f8fafc; }
+  table.mini code { background:#f1f5f9; padding:1px 6px; border-radius:3px; font-size:9.5px; color:var(--brand); }
+
+  /* OUTCOMES */
+  .outcomes { display:flex; flex-direction:column; gap:10px; flex:1; }
+  .oc { display:flex; align-items:center; gap:14px; padding:14px 18px; background:#f8fafc; border:1px solid var(--border); border-radius:10px; font-size:12px; font-weight:500; color:var(--ink-soft); }
+  .oc::before { content:"✓"; width:24px; height:24px; border-radius:50%; background:var(--success-soft); color:var(--success); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; flex-shrink:0; }
+
+  /* FUTURE CARDS */
+  .fc { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:24px; text-align:center; flex:1; }
+  .fc .em { font-size:32px; margin-bottom:10px; }
+  .fc h4 { font-weight:700; color:var(--ink); margin-bottom:4px; }
+  .fc p { font-size:11px; color:var(--ink-muted); }
+
+  /* RTL */
+  [dir=rtl] .phase { direction:rtl; }
+  [dir=rtl] .pm::after { right:50%; left:auto; }
+  [dir=rtl] .al { direction:rtl; }
+  [dir=rtl] .item { direction:rtl; }
+  [dir=rtl] .oc { direction:rtl; }
+
+  @media print { .slide { transform:scale(0.68); transform-origin:top left; width:1536px; height:864px; } }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: COVER -->
+<div class="slide">
+  <div class="grid">
+    <header class="header">
+      <div class="depi"><div class="logo">DEPI</div><span class="tag">Digital Egypt Pioneers Initiative</span><span class="track">Track: AWS Security Cloud Computing</span></div>
+      <div class="title"><h1>ROWAD</h1><p>Secure AWS Landing Zone &amp; Multi-Account Governance</p></div>
+      <div class="counter">1 / 10</div>
+    </header>
+    <main style="grid-column:2/12; grid-row:2; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:24px;">
+      <div style="font-size:56px; font-weight:800; letter-spacing:-2px; background:linear-gradient(135deg,var(--ink),var(--brand)); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">ROWAD</div>
+      <div style="font-size:20px; color:var(--brand); font-weight:500;">Secure AWS Landing Zone &amp; Multi-Account Governance</div>
+      <div style="font-size:14px; color:var(--ink-muted);">Parts 1–4 Complete · Zero Drift · Zero IAM Users · $0.00 Spend</div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="v">7</div><div class="l">Accounts</div></div>
+        <div class="kpi a"><div class="v">4</div><div class="l">OUs</div></div>
+        <div class="kpi"><div class="v">24</div><div class="l">SSO Assignments</div></div>
+        <div class="kpi s"><div class="v">$0.00</div><div class="l">Current Spend</div></div>
+      </div>
+      <div style="display:flex; gap:24px; flex-wrap:wrap; justify-content:center; color:var(--ink-muted); font-size:12px;">
+        <span>Org: <strong>o-2qxrshsc7f</strong></span>
+        <span>Mgmt: <strong>454911205192</strong> (us-east-1)</span>
+        <span>Status: <strong style="color:var(--success)">Deployed &amp; Verified</strong></span>
+        <span>7 Dec 2026</span>
+      </div>
+    </main>
+    <footer class="footer"><span>DEPI AWS Security Cloud Computing · ROWAD Project</span><span>Slide 1 of 10</span></footer>
+  </div>
+</div>
+
+<!-- SLIDE 2: PROBLEM & SOLUTION -->
+<div class="slide">
+  <div class="grid">
+    <header class="header"><div class="depi"><div class="logo">DEPI</div><span class="tag">Digital Egypt Pioneers Initiative</span><span class="track">Track: AWS Security Cloud Computing</span></div><div class="title"><h1>Business Problem &amp; Solution</h1><p>Why ROWAD exists — and what it delivers</p></div><div class="counter">2 / 10</div></header>
+    <main style="grid-column:2/12; grid-row:2; display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+      <section class="card">
+        <div class="card-header"><div class="icon icon-w">⚠</div><h2>5 Pain Points</h2></div>
+        <div class="list">
+          <div class="item"><div class="dot dot-w"></div><span><strong>No governance</strong> across AWS accounts</span></div>
+          <div class="item"><div class="dot dot-w"></div><span><strong>Manual security</strong> — inconsistent configs</span></div>
+          <div class="item"><div class="dot dot-w"></div><span><strong>No audit trail</strong> — missing centralized logging</span></div>
+          <div class="item"><div class="dot dot-w"></div><span><strong>Fragmented identity</strong> — IAM users, no SSO</span></div>
+          <div class="item"><div class="dot dot-w"></div><span><strong>Zero cost visibility</strong> — no budgets/alerts</span></div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-header"><div class="icon icon-s">✓</div><h2>5 Pillars Delivered</h2></div>
+        <div class="list">
+          <div class="item"><div class="dot dot-s"></div><span><strong>Multi-account Org</strong> — 4 OUs, 7 accounts, All Features</span></div>
+          <div class="item"><div class="dot dot-s"></div><span><strong>Identity Center</strong> — 5 permission sets, 24 assignments, <strong>zero IAM users</strong></span></div>
+          <div class="item"><div class="dot dot-s"></div><span><strong>Network baseline</strong> — 3 VPCs, 15 subnets, <strong>zero NAT/EC2</strong></span></div>
+          <div class="item"><div class="dot dot-s"></div><span><strong>Central logging</strong> — CloudTrail org trail + S3 (KMS) + Config</span></div>
+          <div class="item"><div class="dot dot-s"></div><span><strong>Security monitoring</strong> — Config, GuardDuty, Hub FSBP, Analyzer, 6 CW alarms</span></div>
+        </div>
+      </section>
+      <section class="card" style="grid-column:1/-1;">
+        <div class="card-header"><div class="icon icon-b">📋</div><h2>Scope</h2></div>
+        <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
+          <div class="kpi" style="min-width:140px;"><div class="v">4</div><div class="l">Parts In Scope</div></div>
+          <div class="kpi s" style="min-width:140px;"><div class="v">100%</div><div class="l">Complete</div></div>
+          <div class="kpi" style="min-width:140px;"><div class="v">3</div><div class="l">Parts Excluded</div></div>
+          <div class="kpi a" style="min-width:140px;"><div class="v">57%</div><div class="l">Original Design</div></div>
+        </div>
+        <div style="margin-top:16px; text-align:center; padding:12px; background:var(--brand-soft); border:1px solid rgba(8,145,178,0.2); border-radius:8px; color:var(--brand); font-weight:600; font-size:12px;">
+          Excluded by Agreement: Part 5 (SCPs), Part 6 (Compliance Dashboard), Part 7 (CW Dashboard)
+        </div>
+      </section>
+    </main>
+    <footer class="footer"><span>DEPI AWS Security Cloud Computing · ROWAD Project</span><span>Slide 2 of 10</span></footer>
+  </div>
+</div>
+
+<!-- SLIDE 3: ARCHITECTURE & ACCOUNTS -->
+<div class="slide">
+  <div class="grid">
+    <header class="header"><div class="depi"><div class="logo">DEPI</div><span class="tag">Digital Egypt Pioneers Initiative</span><span class="track">Track: AWS Security Cloud Computing</span></div><div class="title"><h1>Architecture &amp; 7 Accounts</h1><p>Organization tree · ROWAD naming · Centralized controls</p></div><div class="counter">3 / 10</div></header>
+    <main style="grid-column:2/12; grid-row:2; display:grid; grid-template-columns:1.2fr 1fr; gap:24px;">
+      <section class="card" style="height:auto; min-height:600px;">
+        <div class="card-header"><div class="icon icon-b">🏗</div><h2>Organization Structure</h2></div>
+        <div class="arch">
+          <div class="al"><div class="ico">🏢</div><div><div class="ttl">Management Account</div><div class="dsc">454911205192 · us-east-1</div></div></div>
+          <div class="ac">⬇</div>
+          <div class="al"><div class="ico">📁</div><div><div class="ttl">AWS Organizations (o-2qxrshsc7f)</div><div class="dsc">All Features · 4 OUs · Service Principals · Budget $1</div></div></div>
+          <div class="ac">⬇</div>
+          <div class="al" style="grid-template-columns:48px 1fr 1fr;">
+            <div class="ico">🔐</div>
+            <div><div class="ttl">Security OU</div><div class="dsc">Log-Archive (Bucket, Trail, KMS) · Tooling (Delegated Admin: GD, Hub, Config, Analyzer)</div></div>
+            <div><div class="ttl">Infrastructure OU</div><div class="dsc">Infra-Shared-Services (DNS, Certs, CI/CD future)</div></div>
+          </div>
+          <div class="ac">⬇</div>
+          <div class="al" style="grid-template-columns:48px 1fr 1fr;">
+            <div class="ico">☁</div>
+            <div><div class="ttl">Workloads OU</div><div class="dsc">Prod VPC 10.10/16 · Dev VPC 10.20/16</div></div>
+            <div><div class="ttl">Sandbox OU</div><div class="dsc">Sandbox VPC 10.30/16 · Unrestricted</div></div>
+          </div>
+        </div>
+        <div style="margin-top:16px; padding:16px; background:#f8fafc; border:1px solid var(--border); border-radius:10px; font-size:12px; color:var(--ink-soft);">
+          <strong>Governance:</strong> Password Policy (14-char, 90d) · Root MFA Gate (Terraform-enforced) · Budget $1 (50/80/100% ACTUAL + FORECAST) · 8 Service Principals
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-header"><div class="icon icon-a">📋</div><h2>7 Accounts (ROWAD Naming)</h2></div>
+        <table class="mini">
+          <tr><th>Role</th><th>Account Name</th><th>Account ID</th><th>OU</th></tr>
+          <tr><td>Management</td><td>hackerlevel0x01</td><td><code>454911205192</code></td><td>—</td></tr>
+          <tr><td>Log Archive</td><td>ROWAD-Security-Log-Archive</td><td><code>842843772392</code></td><td>Security</td></tr>
+          <tr><td>Security Tooling</td><td>ROWAD-Security-Tooling</td><td><code>590132201685</code></td><td>Security</td></tr>
+          <tr><td>Infra Shared</td><td>ROWAD-Infra-Shared-Services</td><td><code>298791239976</code></td><td>Infrastructure</td></tr>
+          <tr><td>Workloads Prod</td><td>ROWAD-Workloads-Prod</td><td><code>930088281257</code></td><td>Workloads</td></tr>
+          <tr><td>Workloads Dev</td><td>ROWAD-Workloads-Dev</td><td><code>672281861997</code></td><td>Workloads</td></tr>
+          <tr><td>Sandbox</td><td>ROWAD-Sandbox</td><td><code>406387603361</code></td><td>Sandbox</td></tr>
+        </table>
+      </section>
+    </main>
+    <footer class="footer"><span>DEPI AWS Security Cloud Computing · ROWAD Project</span><span>Slide 3 of 10</span></footer>
+  </div>
+</div>
+
+<!-- SLIDE 4: ROADMAP -->
+<div class="slide">
+  <div class="grid">
+    <header class="header"><div class="depi"><div class="logo">DEPI</div><span class="tag">Digital Egypt Pioneers Initiative</span><span class="track">Track: AWS Security Cloud Computing</span></div><div class="title"><h1>Delivery Roadmap — 5 Phases</h1><p>Parts 1→4 Complete · 5 Stacks · Zero Drift</p></div><div class="counter">4 / 10</div></header>
+    <main class="card" style="grid-column:2/12; grid-row:2; padding:32px;">
+      <div class="roadmap">
+        <div class="phase"><div class="pm"><div class="pc">1</div></div><div class="ph"><div class="phn">PART 1</div><div class="phnm">Organizations &amp; Governance</div><div class="tags"><span class="tag b">Org Import</span><span class="tag b">4 OUs</span><span class="tag b">6 Accounts</span><span class="tag b">Password Policy</span><span class="tag b">Root MFA Gate</span><span class="tag b">Budget $1</span><span class="tag b">8 Service Principals</span></div></div></div>
+        <div class="phase"><div class="pm"><div class="pc">2</div></div><div class="ph"><div class="phn">PART 2</div><div class="phnm">IAM Identity Center</div><div class="tags"><span class="tag a">5 Permission Sets</span><span class="tag a">5 Groups</span><span class="tag a">24 Assignments</span><span class="tag a">Zero IAM Users</span><span class="tag a">Session 4h/8h</span><span class="tag a">MFA Ready</span></div></div></div>
+        <div class="phase"><div class="pm"><div class="pc">3</div></div><div class="ph"><div class="phn">PART 3</div><div class="phnm">VPC Baseline &amp; Network</div><div class="tags"><span class="tag i">3 VPCs (Prod/Dev/Sandbox)</span><span class="tag i">15 Subnets</span><span class="tag i">9 SGs / 3 NACLs</span><span class="tag i">S3/DDB Endpoints</span><span class="tag i">3 Flow Logs</span><span class="tag i">Zero NAT / $0 Cost</span></div></div></div>
+        <div class="phase"><div class="pm"><div class="pc">4</div></div><div class="ph"><div class="phn">PART 4a</div><div class="phnm">Centralized Logging</div><div class="tags"><span class="tag w">CloudTrail Org Trail</span><span class="tag w">S3 Log Archive (KMS)</span><span class="tag w">2,142 Objects</span><span class="tag w">Lifecycle Policy</span><span class="tag w">CW Logs Copy</span><span class="tag w">Validation Enabled</span></div></div></div>
+        <div class="phase"><div class="pm"><div class="pc">5</div></div><div class="ph"><div class="phn">PART 4b</div><div class="phnm">Security &amp; Monitoring</div><div class="tags"><span class="tag s">Config (7 Recorders + Aggregator)</span><span class="tag s">3 Org Rules</span><span class="tag s">GuardDuty ENABLED</span><span class="tag s">Security Hub FSBP READY</span><span class="tag s">Access Analyzer ACTIVE</span><span class="tag s">6 CW Alarms + SNS</span></div></div></div>
+      </div>
+      <div class="kpi-row" style="margin-top:24px;">
+        <div class="kpi"><div class="v">5</div><div class="l">Phases</div></div>
+        <div class="kpi a"><div class="v">5</div><div class="l">Terraform Stacks</div></div>
+        <div class="kpi s"><div class="v">0</div><div class="l">Drift</div></div>
+        <div class="kpi"><div class="v">fmt/val</div><div class="l">All PASS</div></div>
+      </div>
+    </main>
+    <footer class="footer"><span>DEPI AWS Security Cloud Computing · ROWAD Project</span><span>Slide 4 of 10</span></footer>
+  </div>
+</div>
+
+<!-- SLIDE 5: IDENTITY -->
+<div class="slide">
+  <div class="grid">
+    <header class="header"><div class="depi"><div class="logo">DEPI</div><span class="tag">Digital Egypt Pioneers Initiative</span><span class="track">Track: AWS Security Cloud Computing</span></div><div class="title"><h1>Identity &amp; Access</h1><p>IAM Identity Center · Zero IAM Users · Least Privilege</p></div><div class="counter">5 / 10</div></header>
+    <main style="grid-column:2/12; grid-row:2; display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+      <section class="card">
+        <div class="card-header"><div class="icon icon-b">🔐</div><h2>5 Permission Sets</h2></div>
+        <table class="mini" style="margin-bottom:16px;">
+          <tr><th>Set</th><th>Session</th><th>Policies</th></tr>
+          <tr><td>LZ-Admin</td><td>4h</td><td>AdministratorAccess</td></tr>
+          <tr><td>LZ-SecurityAudit</td><td>8h</td><td>SecurityAudit + ViewOnlyAccess</td></tr>
+          <tr><td>LZ-Developer</td><td>8h</td><td>PowerUserAccess</td></tr>
+          <tr><td>LZ-Auditor</td><td>8h</td><td>ReadOnlyAccess + SecurityAudit</td></tr>
+          <tr><td>LZ-Finance</td><td>8h</td><td>AWSBillingReadOnlyAccess</td></tr>
+        </table>
+        <div class="list" style="font-size:12px;">
+          <div class="item"><div class="dot dot-b"></div><span><strong>Identity Store:</strong> AWS Managed Default</span></div>
+          <div class="item"><div class="dot dot-b"></div><span><strong>Portal:</strong> https://d-906669f982.awsapps.com/start</span></div>
+          <div class="item"><div class="dot dot-b"></div><span><strong>MFA:</strong> Ready to enforce</span></div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-header"><div class="icon icon-a">👥</div><h2>5 Groups · 24 Assignments</h2></div>
+        <table class="mini">
+          <tr><th>Group</th><th>Set</th><th>Accounts</th><th>#</th></tr>
+          <tr><td>Cloud-Admins</td><td>LZ-Admin</td><td>All 7 (Tooling ×2)</td><td>8</td></tr>
+          <tr><td>Security-Team</td><td>LZ-SecurityAudit</td><td>6 (excl. Tooling)</td><td>6</td></tr>
+          <tr><td>Auditors</td><td>LZ-Auditor</td><td>All 7</td><td>7</td></tr>
+          <tr><td>Developers</td><td>LZ-Developer</td><td>Dev + Sandbox</td><td>2</td></tr>
+          <tr><td>Finance</td><td>LZ-Finance</td><td>Management only</td><td>1</td></tr>
+          <tr style="font-weight:700; color:var(--brand); background:var(--brand-soft);"><td colspan="3">Total</td><td>24</td></tr>
+        </table>
+      </section>
+      <section class="card" style="grid-column:1/-1;">
+        <div class="card-header"><div class="icon icon-s">✅</div><h2>Zero IAM Users Achieved</h2></div>
+        <div class="kpi-row">
+          <div class="kpi s"><div class="v">0</div><div class="l">IAM Users</div></div>
+          <div class="kpi"><div class="v">1</div><div class="l">Identity Store</div></div>
+          <div class="kpi a"><div class="v">1</div><div class="l">SSO Instance</div></div>
+          <div class="kpi"><div class="v">1</div><div class="l">Access Portal</div></div>
+        </div>
+        <div class="list" style="margin-top:20px; font-size:12px;">
+          <div class="item"><div class="dot dot-s"></div><span><strong>Bootstrap user deleted:</strong> <code>lz-bootstrap-admin</code> + access key removed</span></div>
+          <div class="item"><div class="dot dot-s"></div><span><strong>Local profile removed:</strong> <code>lz-deployer</code> no longer exists</span></div>
+          <div class="item"><div class="dot dot-s"></div><span><strong>Human access ONLY via Identity Center</strong> — no long-lived credentials</span></div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer"><span>DEPI AWS Security Cloud Computing · ROWAD Project</span><span>Slide 5 of 10</span></footer>
+  </div>
+</div>
+
+<!-- SLIDE 6: NETWORK & SECURITY -->
+<div class="slide">
+  <div class="grid">
+    <header class="header"><div class="depi"><div class="logo">DEPI</div><span class="tag">Digital Egypt Pioneers Initiative</span><span class="track">Track: AWS Security Cloud Computing</span></div><div class="title"><h1>Network &amp; Security Baseline</h1><p>3 VPCs · 15 Subnets · 9 SGs · Zero NAT/EC2 · $0 Network Cost</p></div><div class="counter">6 / 10</div></header>
+    <main style="grid-column:2/12; grid-row:2; display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+      <section class="card">
+        <div class="card-header"><div class="icon icon-i">🌐</div><h2>VPCs &amp; Subnets</h2></div>
+        <table class="mini" style="margin-bottom:16px;">
+          <tr><th>VPC</th><th>CIDR</th><th>Subnets</th><th>AZs</th></tr>
+          <tr><td>Production</td><td><code>10.10.0.0/16</code></td><td>6 (2 pub, 2 app, 2 data)</td><td>2</td></tr>
+          <tr><td>Development</td><td><code>10.20.0.0/16</code></td><td>6 (2 pub, 2 app, 2 data)</td><td>2</td></tr>
+          <tr><td>Sandbox</td><td><code>10.30.0.0/16</code></td><td>3 (1 pub, 1 app, 1 data)</td><td>1</td></tr>
+        </table>
+        <div class="list" style="font-size:12px;">
+          <div class="item"><div class="dot dot-b"></div><span><strong>Routing:</strong> IGW + Public RT → <code>0.0.0.0/0</code> | Private RTs: <strong>no default route</strong></span></div>
+          <div class="item"><div class="dot dot-b"></div><span><strong>Endpoints:</strong> S3 + DynamoDB on private RTs (free)</span></div>
+          <div class="item"><div class="dot dot-b"></div><span><strong>Flow Logs:</strong> 3 ACTIVE → S3 (Parquet, partitioned)</span></div>
+          <div class="item"><div class="dot dot-s"></div><span><strong>Zero NAT / Zero EC2 / Zero Data Transfer</strong> = $0.00 Network Cost</span></div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-header"><div class="icon icon-a">🛡</div><h2>Security Groups (3 per VPC = 9)</h2></div>
+        <table class="mini" style="margin-bottom:16px;">
+          <tr><th>Tier</th><th>Ingress</th><th>Egress</th><th>Rules</th></tr>
+          <tr><td>Web</td><td>80, 443</td><td>8080</td><td>1</td></tr>
+          <tr><td>App</td><td>8080</td><td>3306, 443</td><td>2</td></tr>
+          <tr><td>Data</td><td>3306</td><td><strong>0 (none)</strong></td><td>0</td></tr>
+        </table>
+        <div class="list" style="font-size:12px;">
+          <div class="item"><div class="dot dot-s"></div><span><strong>Data SG:</strong> Full isolation — zero egress</span></div>
+          <div class="item"><div class="dot dot-s"></div><span><strong>App SG:</strong> DB + HTTPS egress only</span></div>
+          <div class="item"><div class="dot dot-s"></div><span><strong>Web SG:</strong> HTTPS egress to App tier only</span></div>
+        </div>
+      </section>
+      <section class="card" style="grid-column:1/-1;">
+        <div class="card-header"><div class="icon icon-s">🛡</div><h2>Security Services (Part 4b)</h2></div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px;">
+          <div class="card" style="padding:20px; background:#f8fafc; border:1px solid var(--border); border-radius:12px;">
+            <div style="font-weight:700; color:var(--ink); margin-bottom:8px;">AWS Config</div>
+            <div style="font-size:12px; color:var(--ink-muted); line-height:1.8;">7 Recorders + Org Aggregator (all regions) + 3 Org Rules</div>
+          </div>
+          <div class="card" style="padding:20px; background:#f8fafc; border:1px solid var(--border); border-radius:12px;">
+            <div style="font-weight:700; color:var(--ink); margin-bottom:8px;">GuardDuty</div>
+            <div style="font-size:12px; color:var(--ink-muted); line-height:1.8;">ENABLED · 6hr publishing · Delegated Admin: Tooling · Auto-enable</div>
+          </div>
+          <div class="card" style="padding:20px; background:#f8fafc; border:1px solid var(--border); border-radius:12px;">
+            <div style="font-weight:700; color:var(--ink); margin-bottom:8px;">Security Hub + Analyzer</div>
+            <div style="font-size:12px; color:var(--ink-muted); line-height:1.8;">FSBP v1.0.0 = READY · Access Analyzer = ACTIVE (ORGANIZATION)</div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer"><span>DEPI AWS Security Cloud Computing · ROWAD Project</span><span>Slide 6 of 10</span></footer>
+  </div>
+</div>
+
+<!-- SLIDE 7: LOGGING & MONITORING -->
+<div class="slide">
+  <div class="grid">
+    <header class="header"><div class="depi"><div class="logo">DEPI</div><span class="tag">Digital Egypt Pioneers Initiative</span><span class="track">Track: AWS Security Cloud Computing</span></div><div class="title"><h1>Centralized Logging &amp; Monitoring</h1><p>CloudTrail Org Trail · S3 + KMS · Config · 2,142 Objects · SNS Alerts</p></div><div class="counter">7 / 10</div></header>
+    <main style="grid-column:2/12; grid-row:2; display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+      <section class="card">
+        <div class="card-header"><div class="icon icon-w">📁</div><h2>S3 Log Archive + CloudTrail</h2></div>
+        <div class="list" style="font-size:12px;">
+          <div class="item"><div class="dot dot-w"></div><span><strong>Bucket:</strong> <code>lz-log-archive-842843772392-us-east-1</code></span></div>
+          <div class="item"><div class="dot dot-w"></div><span><strong>Encryption:</strong> SSE-KMS (dedicated CMK) · Versioning · BucketOwnerEnforced</span></div>
+          <div class="item"><div class="dot dot-w"></div><span><strong>Lifecycle:</strong> IA (90d) → Glacier (180d) → Expire (365d)</span></div>
+          <div class="item"><div class="dot dot-w"></div><span><strong>Trail:</strong> <code>lz-org-trail</code> · Multi-region · Validation · CW Logs copy</span></div>
+        </div>
+        <div style="margin-top:16px; padding:12px; background:var(--brand-soft); border:1px solid rgba(8,145,178,0.2); border-radius:8px; font-size:11px; color:var(--brand);">
+          <strong>Fix:</strong> Removed <code>s3:x-amz-acl</code> from policy — conflicted with BucketOwnerEnforced. Flow Logs now deliver.
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-header"><div class="icon icon-s">✅</div><h2>Delivery Evidence</h2></div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="v">2,142</div><div class="l">Total Objects</div></div>
+          <div class="kpi a"><div class="v">✓</div><div class="l">CloudTrail Logs</div></div>
+          <div class="kpi s"><div class="v">✓</div><div class="l">Digest</div></div>
+          <div class="kpi"><div class="v">✓</div><div class="l">Config History</div></div>
+        </div>
+      </section>
+      <section class="card" style="grid-column:1/-1;">
+        <div class="card-header"><div class="icon icon-a">📊</div><h2>Monitoring &amp; Alerting</h2></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+          <div>
+            <div style="font-weight:700; color:var(--ink); margin-bottom:12px;">6 CloudWatch Alarms</div>
+            <div class="list" style="font-size:11px;">
+              <div class="item"><div class="dot dot-b"></div><span>Root Usage</span></div>
+              <div class="item"><div class="dot dot-b"></div><span>Console Login w/o MFA</span></div>
+              <div class="item"><div class="dot dot-b"></div><span>IAM Policy Changes</span></div>
+              <div class="item"><div class="dot dot-b"></div><span>SCP Changes</span></div>
+              <div class="item"><div class="dot dot-b"></div><span>Config Changes</span></div>
+              <div class="item"><div class="dot dot-b"></div><span>Unauthorized API Calls</span></div>
+            </div>
+          </div>
+          <div>
+            <div style="font-weight:700; color:var(--ink); margin-bottom:12px;">SNS Alerting</div>
+            <div class="list" style="font-size:12px;">
+              <div class="item"><div class="dot dot-b"></div><span><strong>Topic:</strong> <code>lz-security-alerts</code></span></div>
+              <div class="item"><div class="dot dot-b"></div><span><strong>Email:</strong> Ahmed.attia.my@gmail.com</span></div>
+              <div class="item"><div class="dot dot-b"></div><span><strong>EventBridge:</strong> HIGH/CRITICAL → SNS</span></div>
+            </div>
+            <div style="margin-top:12px; padding:10px; background:var(--warn-soft); border:1px solid rgba(245,158,11,0.2); border-radius:8px; color:var(--warn); font-size:11px; font-weight:600;">
+              Status: <strong>PendingConfirmation</strong> — Click email link or re-request from Console
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer"><span>DEPI AWS Security Cloud Computing · ROWAD Project</span><span>Slide 7 of 10</span></footer>
+  </div>
+</div>
+
+<!-- SLIDE 8: TESTS & CHALLENGES -->
+<div class="slide">
+  <div class="grid">
+    <header class="header"><div class="depi"><div class="logo">DEPI</div><span class="tag">Digital Egypt Pioneers Initiative</span><span class="track">Track: AWS Security Cloud Computing</span></div><div class="title"><h1>Test Results &amp; Challenges</h1><p>All Automated PASS · 13 Issues Resolved · 3 Manual Steps</p></div><div class="counter">8 / 10</div></header>
+    <main style="grid-column:2/12; grid-row:2; display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+      <section class="card">
+        <div class="card-header"><div class="icon icon-s">✅</div><h2>Automated Checks — All PASS</h2></div>
+        <div class="list" style="font-size:12px;">
+          <div class="item"><div class="dot dot-s"></div><span><code>terraform fmt -check</code> (5 stacks)</span></div>
+          <div class="item"><div class="dot dot-s"></div><span><code>terraform validate</code> (5 stacks)</span></div>
+          <div class="item"><div class="dot dot-s"></div><span>Last <code>plan</code>: No changes</span></div>
+          <div class="item"><div class="dot dot-s"></div><span>Org/OUs/Accounts: 7 ACTIVE / 4 OUs</span></div>
+          <div class="item"><div class="dot dot-s"></div><span>Identity Center: 5 / 5 / 24</span></div>
+          <div class="item"><div class="dot dot-s"></div><span>VPCs/Subnets/Flow Logs: 3 / 15 / 3</span></div>
+          <div class="item"><div class="dot dot-s"></div><span>Trail + S3: Logs + Digest + Config</span></div>
+          <div class="item"><div class="dot dot-s"></div><span>Config/GD/Hub/Analyzer: ENABLED/READY/ACTIVE</span></div>
+          <div class="item"><div class="dot dot-s"></div><span>IAM Users: 0 | Budget: $0.00/$1</span></div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-header"><div class="icon icon-a">📊</div><h2>Test Case Summary</h2></div>
+        <table class="mini">
+          <tr><th>Part</th><th>PASS</th><th>OPEN</th><th>NOT RUN</th></tr>
+          <tr><td>Part 1</td><td>11</td><td>1</td><td>0</td></tr>
+          <tr><td>Part 2</td><td>12</td><td>1</td><td>3</td></tr>
+          <tr><td>Part 3</td><td>15</td><td>1</td><td>4</td></tr>
+          <tr><td>Part 4</td><td>24</td><td>2</td><td>3</td></tr>
+          <tr style="font-weight:700; color:var(--brand); background:var(--brand-soft);"><td>Total</td><td>62</td><td>5</td><td>10</td></tr>
+        </table>
+      </section>
+      <section class="card" style="grid-column:1/-1;">
+        <div class="card-header"><div class="icon icon-b">🔧</div><h2>13 Challenges Resolved (Summary)</h2></div>
+        <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:12px; font-size:11px; color:var(--ink-muted); line-height:1.7;">
+          <div>1. Root assume role → Temp IAM user</div>
+          <div>2. Org existed → Terraform import</div>
+          <div>3. Wrong ViewOnlyAccess ARN → Fixed</div>
+          <div>4. FSBP timeout → Taint + re-apply</div>
+          <div>5. Config admin hid rules → Recreate from Mgmt</div>
+          <div>6. Rule recreate wanted → refresh-only</div>
+          <div>7. <code>egress=[]</code> removed 9 SG rules → Recreated</div>
+          <div>8. Flow Logs not reaching S3 → Removed <code>s3:x-amz-acl</code></div>
+          <div>9. Service principal drift → Added missing</div>
+          <div>10. Account rename failed → Enabled trusted access</div>
+          <div>11. Key deleted before user → Root login_session</div>
+          <div>12. Dashboard in Part 4 → Removed (Part 7)</div>
+          <div>13. Budget $20 → Reduced to $1</div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer"><span>DEPI AWS Security Cloud Computing · ROWAD Project</span><span>Slide 8 of 10</span></footer>
+  </div>
+</div>
+
+<!-- SLIDE 9: COST & ZERO-COST PLAN -->
+<div class="slide">
+  <div class="grid">
+    <header class="header"><div class="depi"><div class="logo">DEPI</div><span class="tag">Digital Egypt Pioneers Initiative</span><span class="track">Track: AWS Security Cloud Computing</span></div><div class="title"><h1>Cost Analysis &amp; Zero-Cost Plan</h1><p>Current $0.00 · Post-trial ~$9–11/mo · Actionable shutdown plan</p></div><div class="counter">9 / 10</div></header>
+    <main style="grid-column:2/12; grid-row:2; display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+      <section class="card">
+        <div class="card-header"><div class="icon icon-s">💰</div><h2>Cost Breakdown</h2></div>
+        <div class="kpi-row" style="margin-bottom:20px;">
+          <div class="kpi s"><div class="v">$0.00</div><div class="l">Current</div></div>
+          <div class="kpi"><div class="v">~$9–11</div><div class="l">Post-Trial</div></div>
+          <div class="kpi a"><div class="v">$1</div><div class="l">Budget Alert</div></div>
+          <div class="kpi s"><div class="v">$0</div><div class="l">Network/Compute</div></div>
+        </div>
+        <table class="mini">
+          <tr><th>Component</th><th>Now</th><th>Post-Trial</th><th>Notes</th></tr>
+          <tr><td>KMS CMK</td><td>$0.00</td><td>~$1.00</td><td>$1/mo per key</td></tr>
+          <tr><td>S3 Storage</td><td>~$0.01</td><td>Pennies</td><td>Volume-based</td></tr>
+          <tr><td>Config Rules (3)</td><td>$0.00</td><td>~$6.00</td><td>After trial</td></tr>
+          <tr><td>GuardDuty</td><td>$0.00</td><td>Usage</td><td>30-day trial</td></tr>
+          <tr><td>Security Hub (FSBP)</td><td>$0.00</td><td>Per check</td><td>30-day trial</td></tr>
+          <tr><td>CW Alarms (6)</td><td>$0.00</td><td>~$2.40</td><td>$0.10/alarm</td></tr>
+          <tr><td>NAT/EC2/Data</td><td>$0.00</td><td>$0.00</td><td>No resources</td></tr>
+        </table>
+        <div style="margin-top:12px; padding:10px; background:rgba(239,68,68,0.06); border:1px solid rgba(239,68,68,0.2); border-radius:8px; color:#ef4444; font-size:11px; font-weight:600;">
+          ⚠ Budget $1 = alert threshold only, NOT a hard cap. Alerts will fire post-trial.
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-header"><div class="icon icon-s">🛑</div><h2>Zero-Cost Plan (Post-Delivery)</h2></div>
+        <div class="list">
+          <div class="item"><div class="dot dot-s"></div><span><strong>Delete 3 Config Rules</strong> → Save ~$6/mo</span></div>
+          <div class="item"><div class="dot dot-s"></div><span><strong>Disable GuardDuty</strong> (Tooling) → Save variable</span></div>
+          <div class="item"><div class="dot dot-s"></div><span><strong>Disable Security Hub</strong> (Tooling) → Save variable</span></div>
+          <div class="item"><div class="dot dot-s"></div><span><strong>Delete 6 CW Alarms + Filters</strong> → Save ~$2.40/mo</span></div>
+          <div class="item"><div class="dot dot-s"></div><span><strong>Stop Config Recorders</strong> (optional) → Save additional</span></div>
+        </div>
+        <div style="margin-top:16px; padding:12px; background:var(--brand-soft); border:1px solid rgba(8,145,178,0.2); border-radius:8px; font-size:11px; color:var(--brand);">
+          <strong>Keep (Audit Value, Near-Zero Cost):</strong> S3 Log Archive + Trail, KMS CMK ($1/mo), VPCs/SGs/Endpoints, Identity Center, Access Analyzer, Budget $1
+        </div>
+      </section>
+    </main>
+    <footer class="footer"><span>DEPI AWS Security Cloud Computing · ROWAD Project</span><span>Slide 9 of 10</span></footer>
+  </div>
+</div>
+
+<!-- SLIDE 10: NEXT STEPS & HANDOFF -->
+<div class="slide">
+  <div class="grid">
+    <header class="header"><div class="depi"><div class="logo">DEPI</div><span class="tag">Digital Egypt Pioneers Initiative</span><span class="track">Track: AWS Security Cloud Computing</span></div><div class="title"><h1>Next Steps, Handoff &amp; Future</h1><p>3 Manual Actions · Deliverables · Parts 5–7 Roadmap</p></div><div class="counter">10 / 10</div></header>
+    <main style="grid-column:2/12; grid-row:2; display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+      <section class="card">
+        <div class="card-header"><div class="icon icon-w">🔴</div><h2>3 Manual Actions (Before Delivery)</h2></div>
+        <div class="list" style="font-size:12px;">
+          <div class="item"><div class="dot dot-w"></div><span><strong>1. Confirm SNS</strong> — Open email <code>Ahmed.attia.my@gmail.com</code>, click "Confirm subscription" for <code>lz-security-alerts</code>. <strong>~5 min</strong></span></div>
+          <div class="item"><div class="dot dot-w"></div><span><strong>2. Root MFA × 6</strong> — Console (Incognito → Root → Forgot password → Reset → MFA). All on <code>Ahmed.attia.my+...@gmail.com</code>. <strong>30–45 min</strong></span></div>
+          <div class="item"><div class="dot dot-w"></div><span><strong>3. Screenshots</strong> — Per <code>screenshots/README.md</code>: Org, Budget, MFA, SSO, VPCs, Trail, Config/GD/Hub/Analyzer/Alarms. <strong>20–30 min</strong></span></div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-header"><div class="icon icon-b">📁</div><h2>Deliverables Handoff</h2></div>
+        <div class="list" style="font-size:12px;">
+          <div class="item"><div class="dot dot-b"></div><span><code>ROWAD-Executive-Infographic.pdf</code> — 1-page executive</span></div>
+          <div class="item"><div class="dot dot-b"></div><span><code>ROWAD-10-Slide-Presentation.pdf</code> — This deck</span></div>
+          <div class="item"><div class="dot dot-b"></div><span><code>ROWAD-Project-Report.pdf</code> — 11-page Arabic detail</span></div>
+          <div class="item"><div class="dot dot-b"></div><span><code>PROJECT-REVIEW-RECORD.md</code> — Full technical record</span></div>
+          <div class="item"><div class="dot dot-b"></div><span><code>QUICK-REFERENCE.md</code> — Account IDs, actions, commands</span></div>
+          <div class="item"><div class="dot dot-b"></div><span><code>terraform/</code> — 5 stacks + modules (fmt/validate PASS)</span></div>
+          <div class="item"><div class="dot dot-b"></div><span><code>tests/evidence/</code> — Redacted CLI transcripts</span></div>
+        </div>
+      </section>
+      <section class="card" style="grid-column:1/-1;">
+        <div class="card-header"><div class="icon icon-a">🚀</div><h2>Future — Parts 5–7 (Out of Scope)</h2></div>
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px;">
+          <div class="fc"><div class="em">📋</div><h4>Part 5</h4><p>SCPs, Tag Policies, Permission Boundaries</p></div>
+          <div class="fc"><div class="em">📊</div><h4>Part 6</h4><p>Compliance Dashboard (Hub + Config)</p></div>
+          <div class="fc"><div class="em">📈</div><h4>Part 7</h4><p>CloudWatch Dashboard (Ops Visibility)</p></div>
+          <div class="fc"><div class="em">🔧</div><h4>CI/CD</h4><p>GitHub Actions + OIDC (No Long-Lived Keys)</p></div>
+        </div>
+      </section>
+      <section class="card" style="grid-column:1/-1; text-align:center; padding-top:16px; border-top:1px solid var(--border); margin-top:8px;">
+        <div style="font-size:14px; color:var(--ink-muted);">Status: <strong style="color:var(--success)">DEPLOYED · VERIFIED · ZERO DRIFT · ZERO IAM USERS · $0.00 SPEND</strong></div>
+        <div style="margin-top:8px; font-size:12px; color:var(--ink-muted);">100% In-Scope Complete (Parts 1–4) · 57% Original Design (Parts 1–7)</div>
+      </section>
+    </main>
+    <footer class="footer"><span>DEPI AWS Security Cloud Computing · ROWAD Project</span><span>Slide 10 of 10 · Complete</span></footer>
+  </div>
+</div>
+
+</body>
+</html>

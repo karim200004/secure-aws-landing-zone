@@ -3,7 +3,7 @@
 **Project:** Secure AWS Landing Zone & Multi-Account Governance  
 **Source design:** `System Analysis & Design Secure AWS Landing Zone & Multi-Account Governance.pdf` (23 pages)  
 **Implementation scope:** Parts 1–4 of the master prompt. Parts 5+ are conceptual only.  
-**Status:** Phase 0 — IN PROGRESS (blocked on management-account access)
+**Status:** SUPERSEDED — Parts 1–4 were deployed live on 2 December 2026. See `README.md` for the current state. The environment audit below describes an earlier sandbox and is kept for historical context only.
 
 ---
 
@@ -77,7 +77,7 @@ The CLI credentials belong to a **restricted member/sandbox account**, not the o
 | # | Topic | Proposal | Master prompt | Recommended resolution |
 |---|---|---|---|---|
 | 1 | Account names | Security Tooling, Shared Services | Security, Infrastructure | Use proposal names; document mapping |
-| 2 | Network | Per-account VPCs, 3 tiers, 2 AZs, non-overlapping CIDRs | One `Secure-Landing-Zone-VPC` 10.0.0.0/16, 2 public + 2 private subnets | Use proposal 3-tier design; name the Development VPC `Secure-Landing-Zone-VPC`; CIDR 10.20.0.0/16 (avoids Shared Services 10.0.0.0/20) |
+| 2 | Network | Per-account VPCs, 3 tiers, 2 AZs, non-overlapping CIDRs | One flat VPC 10.0.0.0/16, 2 public + 2 private subnets | Use the 3-tier design; name the Development VPC `ROWAD-Development-VPC`; CIDR 10.20.0.0/16 (avoids Shared Services 10.0.0.0/20) |
 | 3 | SCPs | FR-09, deployment step 7 | Parts 5+ = conceptual only | Defer SCP implementation; document as future work. Inspect existing SCPs before creating accounts because root-level SCPs would be inherited |
 | 4 | IAM groups | Cloud-Admins, Security-Team, Developers, Auditors, Finance | CloudAdmins, SecurityAnalysts, Developers, Auditors | Implement 5 proposal groups; map to prompt names |
 | 5 | Tagging / dashboard / notifications | FR-10, FR-14, FR-15 | Tagging/dashboard are later parts; notifications not required | Apply tags via Terraform `default_tags`; defer tag policy and dashboard; optional SNS high-severity alerts |
@@ -127,10 +127,10 @@ The pre-existing AWS-managed sandbox account is **not** part of this tree. It is
 
 | Account | VPC name | VPC CIDR | Public subnets (AZ-a / AZ-b) | Private-app (AZ-a / AZ-b) | Private-data (AZ-a / AZ-b) | NAT |
 |---|---|---|---|---|---|---|
-| Shared Services | `lz-shared-vpc` | 10.0.0.0/20 | 10.0.0.0/26, 10.0.0.64/26 | 10.0.1.0/24, 10.0.2.0/24 | — | No (lab) |
-| Production | `lz-prod-vpc` | 10.10.0.0/16 | 10.10.0.0/24, 10.10.1.0/24 | 10.10.10.0/24, 10.10.11.0/24 | 10.10.20.0/24, 10.10.21.0/24 | No (lab) |
-| Development | `Secure-Landing-Zone-VPC` | 10.20.0.0/16 | 10.20.0.0/24, 10.20.1.0/24 | 10.20.10.0/24, 10.20.11.0/24 | 10.20.20.0/24, 10.20.21.0/24 | No (lab) |
-| Sandbox | `lz-sandbox-vpc` | 10.30.0.0/16 | 10.30.0.0/24 | 10.30.10.0/24 | 10.30.20.0/24 | No (lab) |
+| Shared Services | `ROWAD-Shared-Services-VPC` (not deployed) | 10.0.0.0/20 | 10.0.0.0/26, 10.0.0.64/26 | 10.0.1.0/24, 10.0.2.0/24 | — | No (lab) |
+| Production | `ROWAD-Production-VPC` | 10.10.0.0/16 | 10.10.0.0/24, 10.10.1.0/24 | 10.10.10.0/24, 10.10.11.0/24 | 10.10.20.0/24, 10.10.21.0/24 | No (lab) |
+| Development | `ROWAD-Development-VPC` | 10.20.0.0/16 | 10.20.0.0/24, 10.20.1.0/24 | 10.20.10.0/24, 10.20.11.0/24 | 10.20.20.0/24, 10.20.21.0/24 | No (lab) |
+| Sandbox | `ROWAD-Sandbox-VPC` | 10.30.0.0/16 | 10.30.0.0/24 | 10.30.10.0/24 | 10.30.20.0/24 | No (lab) |
 
 Design notes:
 
@@ -167,12 +167,12 @@ IAM Access Analyzer (organization external access)
 
 | Part | Scope | Status |
 |---|---|---|
-| Phase 0 | Access, tooling, org inventory, decisions | IN PROGRESS |
-| Part 1 | Management account hardening, Organizations, 4 OUs, 6 accounts, budgets, billing visibility | NOT STARTED |
-| Part 2 | Identity Center, 5 groups, 5 permission sets, policies, boundaries, cross-account roles, tests | NOT STARTED |
-| Part 3 | VPCs in Dev/Prod/Sandbox, subnets, IGW, route tables, SGs, NACLs, Flow Logs, tests | NOT STARTED |
-| Part 4 | Log Archive bucket/KMS, org CloudTrail, Config + rules + aggregator, GuardDuty, Security Hub, Access Analyzer, tests | NOT STARTED |
-| Evidence | Screenshots, CLI transcripts, diagrams, docs, README | NOT STARTED |
+| Phase 0 | Access, tooling, org inventory, decisions | COMPLETE |
+| Part 1 | Management account hardening, Organizations, 4 OUs, 6 accounts, budgets, billing visibility | DEPLOYED |
+| Part 2 | Identity Center, 5 groups, 5 permission sets, policies, boundaries, cross-account roles, tests | DEPLOYED |
+| Part 3 | VPCs in Dev/Prod/Sandbox, subnets, IGW, route tables, SGs, NACLs, Flow Logs, tests | DEPLOYED |
+| Part 4 | Log Archive bucket/KMS, org CloudTrail, Config + rules + aggregator, GuardDuty, Security Hub, Access Analyzer, tests | DEPLOYED |
+| Evidence | Screenshots, CLI transcripts, diagrams, docs, README | PARTIAL — CLI transcripts captured; screenshots pending |
 
 Deferred (Parts 5+): SCP implementation, tag policy, compliance dashboard, break-glass SCP exclusions, advanced CloudWatch alarm suite, CI/CD pipeline.
 
@@ -260,21 +260,21 @@ secure-aws-landing-zone/
 | Temporary EC2 t3.micro | 750 h free (12 months) | <$1 for hours | Used only for validation |
 | **Baseline total** | | **~$10–20/month after trials** | ~$5 in first trial month |
 
-**Recommendation:** $20/month budget with alerts at 50% ($10), 80% ($16), 100% ($20). If the cap is $10, disable GuardDuty/Security Hub/Config after evidence capture and keep only the logging baseline.
+**Actual decision:** a **$1/month** budget with alerts at 50/80/100 ACTUAL and 100 FORECASTED. The $10–20 estimate above is the pre-deployment design estimate; the live deployment showed **$0.00 actual** on 2–3 December 2026. The $1 budget is an alert threshold, not a cap. After the GuardDuty and Security Hub trials, the three Config rules are the main recurring cost (~$6/month at one evaluated account). To stay at zero after assessment, set `enable_config_rules = false` and disable GuardDuty/Security Hub.
 
 Cost traps to avoid: NAT Gateway, interface endpoints, CloudTrail data events, CloudWatch Logs ingestion for Flow Logs, multiple Config rules across many accounts, long-running EC2.
 
 ---
 
-## 9. Decisions required
+## 9. Decisions required (resolved)
 
-1. **Management account access** — do you control `<MANAGEMENT_ACCOUNT_ID>` (root email `kareemkhalil617@gmail.com`)?
-2. **Terraform authentication** — temporary bootstrap IAM user vs Identity Center SSO profile vs you run Terraform.
-3. **Primary Region** — `us-east-1` recommended.
-4. **Monthly budget** — $20 recommended.
-5. **Network design** — proposal 3-tier (recommended) vs prompt 2-tier.
-6. **Tool installation** — Terraform 1.17.2 and Git 2.56.1 via winget.
-7. **Account root emails** — Gmail plus aliases vs separate addresses.
+1. **Management account access** — confirmed; account `<MANAGEMENT_ACCOUNT_ID>` is the management account.
+2. **Terraform authentication** — resolved with a temporary bootstrap IAM user and the `lz-deployer` CLI profile; the user was deleted on 3 December 2026.
+3. **Primary Region** — `us-east-1`.
+4. **Monthly budget** — **$1** with 50/80/100 alerts.
+5. **Network design** — 3-tier VPCs.
+6. **Tool installation** — Terraform and Git installed.
+7. **Account root emails** — Gmail plus aliases.
 
 Before creating accounts, the existing organization must be inventoried for:
 

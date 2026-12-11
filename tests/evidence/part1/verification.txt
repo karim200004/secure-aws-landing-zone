@@ -1,0 +1,96 @@
+﻿# Part 1 evidence - captured 2026-12-03T03:45:13.5584161+02:00
+
+## Organization
+{
+    "Id": "o-2qxrshsc7f",
+    "FeatureSet": "ALL",
+    "MasterAccountId": "<ACCOUNT_ID>"
+}
+
+## OUs
+[
+    {
+        "Name": "Sandbox",
+        "Id": "ou-20mj-d1hhwk3i"
+    },
+    {
+        "Name": "Infrastructure",
+        "Id": "ou-20mj-k044bi6w"
+    },
+    {
+        "Name": "Security",
+        "Id": "ou-20mj-ts7hv9z9"
+    },
+    {
+        "Name": "Workloads",
+        "Id": "ou-20mj-vjktjuxm"
+    }
+]
+
+## Accounts by OU
+Sandbox: ROWAD-Sandbox
+Infrastructure: ROWAD-Infra-Shared-Services
+Security: ROWAD-Security-Log-Archive, ROWAD-Security-Tooling
+Workloads: ROWAD-Workloads-Prod, ROWAD-Workloads-Dev
+
+## Management root summary
+{
+    "AccountMFAEnabled": 1,
+    "AccountAccessKeysPresent": 0
+}
+
+## Budget
+[
+    {
+        "Name": "lz-org-monthly",
+        "Limit": "1.0",
+        "Actual": "0.0",
+        "Forecast": "0.0"
+    }
+]
+[
+    {
+        "Type": "ACTUAL",
+        "Operator": "GREATER_THAN",
+        "Threshold": 100.0
+    },
+    {
+        "Type": "ACTUAL",
+        "Operator": "GREATER_THAN",
+        "Threshold": 50.0
+    },
+    {
+        "Type": "ACTUAL",
+        "Operator": "GREATER_THAN",
+        "Threshold": 80.0
+    },
+    {
+        "Type": "FORECASTED",
+        "Operator": "GREATER_THAN",
+        "Threshold": 100.0
+    }
+]
+
+## Cost Explorer (1-3 Dec 2026)
+[
+    {
+        "Date": "2026-12-01",
+        "Amount": "0"
+    },
+    {
+        "Date": "2026-12-02",
+        "Amount": "0"
+    }
+]
+
+## Organizations quota
+10.0
+
+## Member root summary (P1-09 / P1-10)
+log-archive: MFA=0 Keys=0
+security-tooling: MFA=0 Keys=0
+shared-services: MFA=0 Keys=0
+production: MFA=0 Keys=0
+development: MFA=0 Keys=0
+sandbox: MFA=0 Keys=0
+

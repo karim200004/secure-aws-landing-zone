@@ -1,0 +1,50 @@
+﻿# Part 3 evidence - captured 2026-12-03T03:49:00.1993382+02:00
+
+## production
+[
+    {
+        "Name": "ROWAD-Production-VPC",
+        "Id": "vpc-027b839699598297d",
+        "Cidr": "10.10.0.0/16",
+        "DnsSupport": null,
+        "DnsHostnames": null
+    }
+]
+Subnets: 6
+FlowLogs: [     {         "Status": "ACTIVE",         "Destination": "arn:aws:s3:::lz-log-archive-<ACCOUNT_ID>-us-east-1"     } ]
+NAT gateways: 0
+Security groups: [     {         "Name": "lz-prod-vpc-data-3e490e3686f64309247ef88d23",         "Ingress": 1,         "Egress": 0     },     {         "Name": "lz-prod-vpc-web-979df0b925b5a54ee230240ae1",         "Ingress": 2,         "Egress": 1     },     {         "Name": "lz-prod-vpc-app-467dc734acc64cd9868b9acbbd",         "Ingress": 1,         "Egress": 2     } ]
+VPC endpoints: [     {         "Service": "com.amazonaws.us-east-1.s3",         "Type": "Gateway"     },     {         "Service": "com.amazonaws.us-east-1.dynamodb",         "Type": "Gateway"     } ]
+
+## development
+[
+    {
+        "Name": "ROWAD-Development-VPC",
+        "Id": "vpc-0fc0b3a3c47cea406",
+        "Cidr": "10.20.0.0/16",
+        "DnsSupport": null,
+        "DnsHostnames": null
+    }
+]
+Subnets: 6
+FlowLogs: [     {         "Status": "ACTIVE",         "Destination": "arn:aws:s3:::lz-log-archive-<ACCOUNT_ID>-us-east-1"     } ]
+NAT gateways: 0
+Security groups: [     {         "Name": "Secure-Landing-Zone-VPC-data-6880cfed4732723246c81ec727",         "Ingress": 1,         "Egress": 0     },     {         "Name": "Secure-Landing-Zone-VPC-app-d7aedf4fd1b2d21f95f4cc3668",         "Ingress": 1,         "Egress": 2     },     {         "Name": "Secure-Landing-Zone-VPC-web-82aaafd65cba69c9a81834cb89",         "Ingress": 2,         "Egress": 1     } ]
+VPC endpoints: [     {         "Service": "com.amazonaws.us-east-1.s3",         "Type": "Gateway"     },     {         "Service": "com.amazonaws.us-east-1.dynamodb",         "Type": "Gateway"     } ]
+
+## sandbox
+[
+    {
+        "Name": "ROWAD-Sandbox-VPC",
+        "Id": "vpc-04cac8ee04a12484c",
+        "Cidr": "10.30.0.0/16",
+        "DnsSupport": null,
+        "DnsHostnames": null
+    }
+]
+Subnets: 3
+FlowLogs: [     {         "Status": "ACTIVE",         "Destination": "arn:aws:s3:::lz-log-archive-<ACCOUNT_ID>-us-east-1"     } ]
+NAT gateways: 0
+Security groups: [     {         "Name": "lz-sandbox-vpc-web-1c1d9673cc9786ec173dde8451",         "Ingress": 2,         "Egress": 1     },     {         "Name": "lz-sandbox-vpc-data-3fc0c69663dd6880109624c6ea",         "Ingress": 1,         "Egress": 0     },     {         "Name": "lz-sandbox-vpc-app-7bfe96a90279452b6b306f3449",         "Ingress": 1,         "Egress": 2     } ]
+VPC endpoints: [     {         "Service": "com.amazonaws.us-east-1.s3",         "Type": "Gateway"     },     {         "Service": "com.amazonaws.us-east-1.dynamodb",         "Type": "Gateway"     } ]
+

@@ -1,0 +1,614 @@
+# ROWAD — Secure AWS Landing Zone
+## سكريبت العرض التقديمي الاحترافي (10 شرائح) + مصطلحات تقنية تحت كل شريحة
+
+---
+
+## 🎯 الشريحة 1 — الغلاف (Cover)
+
+### نص العرض:
+> "بسم الله الرحمن الرحيم. السلام عليكم ورحمة الله وبركاته.
+> 
+> أقدم لكم مشروع **ROWAD** — **Secure AWS Landing Zone & Multi-Account Governance**.
+> 
+> المشروع تم تنفيذه ضمن مسار **AWS Security Cloud Computing** في مبادرة **DEPI** (رواد مصر الرقمية).
+> 
+> المنفذ: أحمد عطية | الحساب الإداري: `454911205192` | المنطقة: `us-east-1`
+> 
+> الحالة: **Deployed & Verified** — **Zero Drift**، **Zero IAM Users**، تكلفة حالية **$0.00**."
+
+---
+
+### 🔧 المصطلحات التقنية في هذه الشريحة:
+
+| المصطلح | الشرح |
+|----------|-------|
+| **Landing Zone** | بيئة AWS معدة مسبقاً بأفضل الممارسات (أمان، شبكة، حوكمة، تشغيل) — "منطقة هبوط" جاهزة للعمل |
+| **Multi-Account Governance** | حوكمة متعددة الحسابات: فصل البيئات (إنتاج، تطوير، حماية) في حسابات منفصلة مع سيطرة مركزية |
+| **Zero Drift** | الكود (Terraform) مطابق 100% للواقع في AWS — لا فرق بين المخطط والمنفذ |
+| **Zero IAM Users** | لا يوجد مستخدمين IAM محليين — الدخول فقط عبر **SSO** (Identity Center)، لا Access Keys طويلة الأمد |
+| **DEPI** | Digital Egypt Pioneers Initiative — مبادرة رواد مصر الرقمية |
+| **us-east-1** | منطقة فرجينيا الشمالية — المنطقة الافتراضية للخدمات العالمية (IAM، CloudFront، Route 53، Organizations) |
+| **Management Account** | الحساب الجذري الذي يملك المنظمة، يدفع الفاتورة، لا يمكن نقله أو حذفه |
+
+---
+
+## 🎯 الشريحة 2 — المشكلة والحل (Problem & Solution)
+
+### نص العرض:
+> "قبل مشروع ROWAD، كانت المؤسسة تواجه 5 تحديات أساسية:
+> 
+> 1. **غياب الحوكمة المركزية** — كل حساب يعمل بمعزل عن الآخر
+> 2. **أمان يدوي وغير موحد** — لا توجد معايير قياسية
+> 3. **لا يوجد Audit Trail مركزي** — السجلات مبعثرة
+> 4. **إدارة هوية مجزأة** — مستخدمون IAM محليون بدل **SSO موحد**
+> 5. **انعدام الرؤية على التكلفة** — لا Budgets ولا Alerts
+> 
+> الحل نفّذ عبر **5 أركان** في Parts 1–4:
+> - **Multi-account AWS Organizations** — 4 OUs، 7 حسابات، All Features
+> - **IAM Identity Center** — دخول موحد، **Zero IAM Users**
+> - **Network Baseline** — 3 VPCs، **Zero NAT/EC2** = تكلفة شبكة صفر
+> - **Centralized Logging** — CloudTrail Org Trail + S3 (SSE-KMS) + Config
+> - **Security Monitoring** — Config، GuardDuty، Security Hub (FSBP)، Access Analyzer، 6 CloudWatch Alarms
+> 
+> النطاق المتفق عليه: **Parts 1–4 فقط** (100% مكتمل). Parts 5–7 مستبعدة بالاتفاق."
+
+---
+
+### 🔧 المصطلحات التقنية في هذه الشريحة:
+
+| المصطلح | الشرح |
+|----------|-------|
+| **Audit Trail** | مسار تدقيق: سجل زمني غير قابل للتغيير لكل الأحداث والأنشطة في النظام |
+| **SSO (Single Sign-On)** | دخول موحد: تسجيل دخول واحد يمنح الوصول لعدة أنظمة/حسابات |
+| **AWS Organizations** | خدمة تدير حسابات AWS متعددة مركزياً مع فوترة موحدة وسياسات تحكم |
+| **OU (Organizational Unit)** | وحدة تنظيمية: حاوية تجمع حسابات متشابهة لتطبيق سياسات موحدة عليها |
+| **All Features** | وضع كامل للمنظمة يدعم SCPs (سياسات تحكم الخدمة) ودمج الفوترة |
+| **Identity Center** | خدمة AWS للدخول الموحد (سابقاً AWS SSO) — تدير المستخدمين، المجموعات، وصلاحيات الوصول للحسابات |
+| **Zero IAM Users** | لا مستخدمين IAM محليين — كل الوصول البشري عبر Identity Center فقط |
+| **VPC (Virtual Private Cloud)** | شبكة خاصة افتراضية: عزل منطقي لشبكتك في AWS |
+| **NAT Gateway** | بوابة ترجمة عناوين: تتيح للخوادم الخاصة الخروج للإنترنت (مكلفة ~$0.045/ساعة) — **أزلناها بالكامل** |
+| **EC2** | Elastic Compute Cloud — خوادم افتراضية — **صفر إنستنسات** في المشروع |
+| **CloudTrail** | يسجل كل استدعاء API في الحساب (من، ماذا، متى، من أين) |
+| **SSE-KMS** | Server-Side Encryption with KMS — تشفير جانب الخادم بمفتاح KMS يديره العميل |
+| **Config** | خدمة تراقب تهيئة الموارد، تسجل التغييرات، تقيم الامتثال للقواعد |
+| **GuardDuty** | كشف تهديدات مدار: يحلل VPC Flow Logs + DNS Logs + CloudTrail للأنشطة المشبوهة |
+| **Security Hub** | مركز أمان موحد: يجمع نتائج Config، GuardDuty، Inspector، ويطبق معايير (FSBP، CIS) |
+| **FSBP** | Foundational Security Best Practices — معيار AWS الأساسي للأمان (30+ فحص) |
+| **Access Analyzer** | يفحص سياسات الموارد (S3، IAM، KMS، SQS، Secrets Manager) ويكشف ما هو عام/مشترك خارجياً |
+| **CloudWatch Alarms** | إنذارات تراقب مقاييس وتغير الحالة (OK/ALARM/INSUFFICIENT) عند تجاوز عتبة |
+| **Budget / Alert Threshold** | ميزانية تراقب الإنفاق وترسل تنبيهات عند تجاوز نسب محددة (لا توقف الخدمات) |
+
+---
+
+## 🎯 الشريحة 3 — البنية والحسابات (Architecture & Accounts)
+
+### نص العرض:
+> "البنية قائمة على **AWS Organizations** بوضع **All Features**.
+> 
+> **7 حسابات** بأسماء **ROWAD-**:
+> - **Management** (`454911205192`) — الحساب الجذري (Root)
+> - **Security-Log-Archive** (`842843772392`) — السلة المركزية، Org Trail، KMS CMK
+> - **Security-Tooling** (`590132201685`) — **Delegated Admin** لـ GuardDuty، Security Hub، Config، Access Analyzer
+> - **Infra-Shared-Services** (`298791239976`) — DNS، شهادات، CI/CD مستقبلاً
+> - **Workloads-Prod** (`930088281257`) — VPC الإنتاج
+> - **Workloads-Dev** (`672281861997`) — VPC التطوير
+> - **Sandbox** (`406387603361`) — بيئة تجريب غير مقيدة
+> 
+> **4 OUs:** Security، Infrastructure، Workloads، Sandbox
+> 
+> **ضوابط الحوكمة:**
+> - **Password Policy**: 14 حرف، تعقيد، انتهاء 90 يوم، منع إعادة استخدام 24 مرة
+> - **Root MFA Gate**: مورد Terraform يمنع الـ apply لو MFA الجذر غير مفعل
+> - **Budget**: `lz-org-monthly` = $1 (تنبيهات ACTUAL 50/80/100% + FORECAST 100%)
+> - **8 Service Principals** مفعلة: `cloudtrail`، `config`، `guardduty`، `securityhub`، `sso`، `access-analyzer`، `account`، `config-multiaccountsetup`"
+
+---
+
+### 🔧 المصطلحات التقنية في هذه الشريحة:
+
+| المصطلح | الشرح |
+|----------|-------|
+| **Management Account (Root)** | الحساب الجذري للمنظمة — يملك الصلاحيات الكاملة، يدفع الفاتورة، لا يمكن نقل الملكية |
+| **Delegated Administrator** | حساب غير إداري يدير خدمة معينة (GuardDuty، Security Hub، Config، Access Analyzer) للمنظمة كلها — بدلاً من تفعيل الخدمة في كل حساب يدوياً |
+| **Security-Log-Archive Account** | الحساب المركزي للتسجيل — يحتوي سلة S3 الرئيسية، Org Trail، KMS CMK، Config Aggregator |
+| **Security-Tooling Account** | حساب أدوات الحماية — مدير مفوض (Delegated Admin) لكل خدمات الأمان |
+| **Infrastructure OU** | وحدة تنظيمية للخدمات المشتركة (DNS، شهادات ACM، CI/CD مستقبلاً) |
+| **Workloads OU** | وحدة تنظيمية لأحمال العمل — إنتاج وتطوير منفصلين |
+| **Sandbox OU** | وحدة تنظيمية للتجريب — بيئة غير مقيدة للمطورين |
+| **Password Policy** | سياسة كلمة مرور: الطول، التعقيد، انتهاء الصلاحية، منع إعادة الاستخدام — مطبقة على مستوى المنظمة |
+| **Root MFA Gate** | آلية في Terraform تمنع النشر (`apply`) إذا كان MFA الجذر غير مفعل — حماية إلزامية |
+| **Budget (AWS Budgets)** | يراقب الإنفاق الفعلي والمتوقع، يرسل تنبيهات SNS/Email — **تنبيه فقط، لا يوقف الخدمات** |
+| **ACTUAL / FORECAST Alerts** | تنبيهات على الإنفاق الفعلي (50%، 80%، 100%) + الإنفاق المتوقع (100%) |
+| **Service Principal** | معرف خدمة AWS (مثل `cloudtrail.amazonaws.com`) يُمنح صلاحيات عبر حسابات المنظمة عبر Trusted Access |
+| **Trusted Access** | تفعيل خدمة AWS لتعمل عبر حسابات المنظمة (مثال: `account.amazonaws.com` لإعادة تسمية الحسابات) |
+| **config-multiaccountsetup** | خدمة AWS تمكن Config من العمل عبر حسابات متعددة (Aggregator) |
+| **account.amazonaws.com** | خدمة تمكن إدارة الحسابات (إعادة تسمية، إغلاق، نقل) عبر API |
+
+---
+
+## 🎯 الشريحة 4 — خارطة التسليم (Roadmap - 5 Phases)
+
+### نص العرض:
+> "التسليم تم في **5 مراحل** متسلسلة، كل مرحلة تبني على اللي قبلها:
+> 
+> **Phase 1 — Part 1: Organizations & Governance**
+> Import المنظمة الموجودة، إنشاء 4 OUs، توفير 6 حسابات، Password Policy، Root MFA Gate، Budget $1، تفعيل 8 Service Principals
+> 
+> **Phase 2 — Part 2: IAM Identity Center**
+> 5 **Permission Sets**، 5 **Groups**، 24 **Assignments**، **Zero IAM Users**، مدة جلسة 4 ساعات للأدمن / 8 ساعات للباقي
+> 
+> **Phase 3 — Part 3: VPC Baseline & Network**
+> 3 VPCs (Prod/Dev/Sandbox)، 15 **Subnets**، 9 **Security Groups**، 3 **NACLs**، **Gateway Endpoints** لـ S3/DynamoDB، 3 **Flow Logs** نشطة، **Zero NAT**
+> 
+> **Phase 4 — Part 4a: Centralized Logging**
+> **Org Trail** (`lz-org-trail`) متعدد المناطق، **Log File Validation**، نسخة في CloudWatch Logs، سلة S3 مشفرة بـ **KMS CMK**، **Lifecycle Policy** (IA 90 يوم → Glacier 180 يوم → Expire 365 يوم)، **2,142 object** تم تسليمها
+> 
+> **Phase 5 — Part 4b: Security & Monitoring**
+> - **Config**: 7 **Recorders** + **Org Aggregator** (كل المناطق) + 3 **Org Config Rules**
+> - **GuardDuty**: Enabled، نشر كل 6 ساعات، Delegated Admin (Security Tooling)، Auto-enable للأعضاء
+> - **Security Hub**: **FSBP v1.0.0 = READY**، Finding Aggregator كل المناطق
+> - **Access Analyzer**: `lz-org-analyzer` نوع ORGANIZATION = ACTIVE
+> - **6 CloudWatch Alarms** + **Metric Filters** + **SNS** للتنبيهات"
+
+---
+
+### 🔧 المصطلحات التقنية في هذه الشريحة:
+
+| المصطلح | الشرح |
+|----------|-------|
+| **Permission Set** | قالب صلاحيات (مجموعة Managed Policies) يُمنح لمستخدم/مجموعة عبر حسابات محددة — يُترجم لـ IAM Role في الحساب المستهدف |
+| **Assignment** | ربط ثلاثي: (User/Group) × (Permission Set) × (Target Account) — يُنشئ Role في الحساب المستهدف |
+| **Provisioning** | عملية إنشاء Role في الحساب المستهدف تلقائياً عند عمل Assignment |
+| **Session Duration** | مدة صلاحية الجلسة المؤقتة عند الدخول عبر SSO — 4h للأدمن، 8h للباقي |
+| **Subnet** | شبكة فرعية داخل VPC — **Public** (مسار لـ IGW) أو **Private** (لا مسار افتراضي) |
+| **CIDR** | Classless Inter-Domain Routing — تدوين نطاق IP (مثال: `10.10.0.0/16` = 65,536 عنوان) |
+| **AZ (Availability Zone)** | مركز بيانات معزول فيزيائياً داخل المنطقة — إنتاج/تطوير في 2 AZ، Sandbox في 1 AZ |
+| **Security Group (SG)** | جدار ناري **Stateful** على مستوى المورد (ENI/Instance) — يسمح بالرد تلقائياً |
+| **NACL (Network ACL)** | جدار ناري **Stateless** على مستوى Subnet — يفحص كل حزمة unabhängig |
+| **Gateway Endpoint** | وصول خاص **مجاني** لـ S3 و DynamoDB من Private Subnets (لا تكلفة، لا NAT) |
+| **Flow Logs** | تسجل حركة المرور المقبولة/المرفوضة في VPC — صيغة **Parquet**، **Partitioned** (حساب/منطقة/تاريخ) |
+| **Parquet** | صيغة أعمدة مضغوطة مثالية للتحليل (Athena، Redshift Spectrum) |
+| **Partitioned** | ملفات منظمة بمجلدات `account_id=.../region=.../date=...` — لتقليل تكلفة الاستعلام |
+| **Zero NAT** | لا NAT Gateway — توفير تكلفة (~$0.045/ساعة + $0.045/GB) وتعقيد |
+| **Org Trail** | مسار CloudTrail واحد يسجل أحداث **كل حسابات المنظمة** مركزياً |
+| **Log File Validation** | يوقع كل ملف تسليم بـ SHA-256 — يكشف أي تلاعب بالملفات بعد التسليم |
+| **KMS CMK (Customer Master Key)** | مفتاح تشفير مخصص في KMS — تكلفة $1/شهر، يستخدم لتشفير السجلات |
+| **SSE-KMS** | تشفير جانب الخادم بمفتاح KMS — الكائنات تُشفّر تلقائياً عند الكتابة |
+| **Lifecycle Policy (S3)** | انتقال تلقائي بين فئات التخزين: **Standard-IA** (90 يوم) → **Glacier** (180 يوم) → **Expire** (365 يوم) |
+| **Standard-IA / Glacier** | فئات تخزين S3 منخفضة التكلفة للبيانات قليلة الوصول |
+| **Config Recorder** | يسجل تغييرات تهيئة الموارد في الحساب — واحد لكل حساب (7 إجمالي) |
+| **Config Aggregator** | يجمع بيانات التهيئة من حسابات/مناطق متعددة في مكان واحد — `lz-org-aggregator` |
+| **Org Config Rule** | قاعدة Config تنطبق على كل حسابات المنظمة مركزياً — 3 قواعد |
+| **Delegated Admin (Security)** | حساب واحد (Security Tooling) يدير GuardDuty/Hub/Config/Analyzer للمنظمة كلها |
+| **Auto-enable** | تفعيل تلقائي للخدمة على الحسابات الجديدة عند انضمامها للمنظمة |
+| **FSBP (Foundational Security Best Practices)** | معيار AWS الأساسي للأمان — 30+ فحص، الحالة **READY** |
+| **Finding Aggregator (Security Hub)** | يجمع نتائج الفحوصات من حسابات/مناطق متعددة — All Regions |
+| **Access Analyzer (ORGANIZATION)** | يفحص سياسات الموارد على مستوى المنظمة — يكشف الوصول الخارجي/المشترك |
+| **Zone of Trust** | نطاق الثقة للمحلل — هنا **Organization** (كل الحسابات) |
+| **CloudWatch Alarm** | يراقب مقياس، يغير الحالة (OK/ALARM/INSUFFICIENT) عند تجاوز عتبة |
+| **Metric Filter** | يستخرج قيم عددية من نصوص اللوقز (Regex pattern → numeric value) |
+| **SNS Topic** | قناة بث رسائل (Fan-out) لمشتركين متعددين (Email، Lambda، SQS، HTTPS) |
+| **EventBridge Rule** | Event Pattern + Targets — يطابق الأحداث ويوجهها لأهداف (SNS، Lambda، Step Functions) |
+| **Finding Severity** | خطورة النتيجة: LOW / MEDIUM / HIGH / CRITICAL |
+
+---
+
+## 🎯 الشريحة 5 — الهوية والوصول (Identity & Access)
+
+### نص العرض:
+> "الوصول البشري **حصرياً عبر IAM Identity Center** — **لا مستخدمين IAM**، **لا Access Keys طويلة الأمد**.
+> 
+> **5 Permission Sets:**
+> - **LZ-Admin** (4h) — `AdministratorAccess` | وصول كامل
+> - **LZ-SecurityAudit** (8h) — `SecurityAudit` + `ViewOnlyAccess` | تدقيق قراءة فقط
+> - **LZ-Developer** (8h) — `PowerUserAccess` | تطوير في Dev/Sandbox فقط
+> - **LZ-Auditor** (8h) — `ReadOnlyAccess` + `SecurityAudit` | قراءة فقط مع عرض أمني
+> - **LZ-Finance** (8h) — `AWSBillingReadOnlyAccess` | فواتير فقط، الحساب الإداري فقط
+> 
+> **5 Groups × Assignments = 24 Assignment:**
+> - **Cloud-Admins** → LZ-Admin → كل 7 حسابات (Security Tooling ×2)
+> - **Security-Team** → LZ-SecurityAudit → 6 حسابات (ما عدا Security Tooling)
+> - **Auditors** → LZ-Auditor → كل 7 حسابات
+> - **Developers** → LZ-Developer → Dev + Sandbox فقط
+> - **Finance** → LZ-Finance → الحساب الإداري فقط
+> 
+> **Zero IAM Users محقق:** المستخدم المؤقت `lz-bootstrap-admin` ومفتاحه حُذفا، البروفايل المحلي `lz-deployer` أُزيل. الدخول الوحيد: **SSO Portal** (`https://d-906669f982.awsapps.com/start`). **MFA جاهز للتفعيل** من Settings."
+
+---
+
+### 🔧 المصطلحات التقنية في هذه الشريحة:
+
+| المصطلح | الشرح |
+|----------|-------|
+| **Permission Set** | قالب صلاحيات (مجموعة Managed Policies) يُمنح لمستخدم/مجموعة — يُترجم لـ IAM Role في الحساب المستهدف عند التعيين |
+| **Managed Policy** | سياسة مُدارة من AWS — أمثلة: `AdministratorAccess` (كامل)، `SecurityAudit` (تدقيق)، `PowerUserAccess` (تطوير بدون IAM)، `ReadOnlyAccess` (قراءة فقط)، `AWSBillingReadOnlyAccess` (فواتير)، `ViewOnlyAccess` (عرض فقط) |
+| **Group** | مجموعة مستخدمين في Identity Store — يُمنح Permission Set عبر Assignment |
+| **Assignment** | ربط ثلاثي: (Group) × (Permission Set) × (Target Accounts) — يُنشئ Role في كل حساب مستهدف |
+| **Provisioning** | عملية إنشاء IAM Role في الحساب المستهدف بصلاحيات الـ Permission Set عند عمل Assignment |
+| **Identity Store** | مخزن الهويات (Users + Groups) — هنا **AWS Managed Default** (ليس AD خارجي) |
+| **SSO Instance** | كيان منطقي يحتوي Identity Store + Permission Sets + Assignments — `ssoins-72234e485e3aab2f` |
+| **Access Portal** | رابط دخول المستخدمين — `https://d-906669f982.awsapps.com/start` |
+| **Session Duration** | مدة صلاحية الجلسة المؤقتة — 4 ساعات للأدمن، 8 ساعات للباقي |
+| **Zero IAM Users** | لا مستخدمين IAM في الحسابات — لا Access Keys، لا كلمات مرور دائمة — الدخول فقط عبر SSO |
+| **Bootstrap User** | مستخدم IAM مؤقت للتشغيل الأولي (`lz-bootstrap-admin` + `AdministratorAccess`) — **حُذف بعد الانتهاء** |
+| **Access Key** | مفتاح وصول برمجي (Access Key ID + Secret Access Key) — **لا توجد Keys طويلة الأمد** |
+| **CLI Profile** | إعدادات مصادقة محلية (`aws configure --profile lz-deployer`) — **أُزيل بعد الانتهاء** |
+| **MFA (Multi-Factor Authentication)** | مصادقة متعددة العوامل — شيء تعرفه (كلمة مرور) + شيء تملكه (تطبيق/مفتاح) |
+| **Authenticator App (TOTP)** | تطبيق يولد رموز Time-based One-Time Password كل 30 ثانية — Google/Microsoft Authenticator, Authy |
+| **Identity Store (AWS Managed)** | مخزن هويات افتراضي من AWS — ليس Active Directory خارجي |
+
+---
+
+## 🎯 الشريحة 6 — الشبكة والأمان الأساسي (Network & Security)
+
+### نص العرض:
+> "**3 VPCs، 15 Subnets، 9 Security Groups، 3 NACLs — تكلفة شبكة = $0.00**."
+> 
+> **VPCs:**
+> - **Production**: `10.10.0.0/16` — 6 Subnets (2 Public، 2 App، 2 Data) — 2 AZs
+> - **Development**: `10.20.0.0/16` — نفس التصميم — 2 AZs
+> - **Sandbox**: `10.30.0.0/16` — 3 Subnets (1 Public، 1 App، 1 Data) — 1 AZ
+> 
+> **Routing:** **IGW** + Public Route Table → `0.0.0.0/0`. Private Route Tables **بدون Default Route** — **لا NAT Gateway**.
+> 
+> **Gateway Endpoints مجانية:** S3 + DynamoDB على الـ Private Route Tables.
+> 
+> **3 Flow Logs نشطة** → S3 (صيغة **Parquet**، **Partitioned** حسب Account/Region/Date).
+> 
+> **Security Groups (3 لكل VPC = 9 إجمالي):**
+> - **Web SG**: Ingress 80/443، Egress 8080 (قاعدة واحدة) — للـ Web Tier
+> - **App SG**: Ingress 8080، Egress 3306 + 443 (قاعدتان) — للـ App Tier
+> - **Data SG**: Ingress 3306، **Egress = 0** — **عزل كامل** للـ Data Tier
+> 
+> **NACLs:** 3 (واحدة لكل VPC) — **Data NACL** بلا أي مسار للإنترنت.
+> 
+> **Security Services (Part 4b):**
+> - **Config**: 7 Recorders + **Org Aggregator** (كل المناطق) + 3 **Org Config Rules**
+> - **GuardDuty**: Enabled، نشر كل 6 ساعات، **Delegated Admin** (Security Tooling)، **Auto-enable** للأعضاء
+> - **Security Hub**: **FSBP v1.0.0 = READY**، **Finding Aggregator** كل المناطق
+> - **Access Analyzer**: `lz-org-analyzer` نوع ORGANIZATION = **ACTIVE**
+> - **CIS v1.2.0**: أُضيف تلقائياً، حالة **PENDING** (لا يمكن تعطيلها من Security Tooling — AccessDenied)"
+
+---
+
+### 🔧 المصطلحات التقنية في هذه الشريحة:
+
+| المصطلح | الشرح |
+|----------|-------|
+| **VPC (Virtual Private Cloud)** | شبكة خاصة افتراضية معزولة منطقياً في AWS |
+| **CIDR Block** | نطاق عناوين IP للـ VPC — إنتاج `10.10.0.0/16`، تطوير `10.20.0.0/16`، رمل `10.30.0.0/16` |
+| **Subnet Tiering** | تقسيم الـ Subnets لطبقات: **Public** (IGW)، **App** (خاص)، **Data** (معزول) |
+| **Public Subnet** | لها مسار لـ **IGW** في Route Table — الإنستنسات تحصل على Public IP |
+| **Private Subnet** | **لا** مسار لـ IGW — لا Public IP، وصول للإنترنت فقط عبر NAT (لدينا **لا NAT**) |
+| **AZ (Availability Zone)** | مركز بيانات معزول فيزيائياً — إنتاج/تطوير في us-east-1a و us-east-1b |
+| **IGW (Internet Gateway)** | بوابة إنترنت — تتيح حركة دخول/خروج من VPC للإنترنت |
+| **NAT Gateway** | بوابة ترجمة عناوين — تتيح للخوادم الخاصة الخروج للإنترنت فقط (**مكلفة، أزلناها**) |
+| **Route Table** | جدول توجيه — يحدد куда تذهب حركة المرور (Local، IGW، NAT، Endpoint) |
+| **Default Route (0.0.0.0/0)** | مسار افتراضي لكل حركة مرور غير معروفة — موجود على Public RT فقط |
+| **Gateway Endpoint (S3/DynamoDB)** | وصول خاص **مجاني** لـ S3 و DynamoDB من Private Subnets — لا NAT، لا تكلفة |
+| **Flow Logs** | تسجل حركة المرور (Accept/Reject) في VPC — **Parquet**، **Partitioned** |
+| **Parquet** | صيغة أعمدة مضغوطة — مثالية للتحليل بـ Athena/Redshift Spectrum |
+| **Partitioned** | ملفات منظمة بمجلدات `account_id=.../region=.../date=...` — لتقليل البيانات الممسوحة |
+| **Security Group (SG)** | جدار ناري **Stateful** على مستوى ENI/Instance — يسمح بالرد تلقائياً |
+| **NACL (Network ACL)** | جدار ناري **Stateless** على مستوى Subnet — يفحص كل حزمة unabhängig |
+| **Ingress / Egress** | دخول / خروج — SG يسمح بالرد تلقائياً (Stateful)، NACL لا (Stateless) |
+| **Web / App / Data Tier** | نموذج ثلاثي الطبقات: Web (مواجه للإنترنت) → App (منطق الأعمال) → Data (قاعدة بيانات، معزول) |
+| **Data Tier Isolation** | عزل طبقة البيانات: **SG بلا Egress** + **NACL بلا إنترنت** — Defense in Depth |
+| **Config Recorder** | يسجل تغييرات تهيئة الموارد في الحساب — 7 مسجلات (واحد لكل حساب) |
+| **Config Aggregator** | يجمع بيانات Config من حسابات/مناطق متعددة — `lz-org-aggregator` (All Regions) |
+| **Org Config Rule** | قاعدة Config تنطبق على كل حسابات المنظمة مركزياً — 3 قواعد |
+| **GuardDuty Publishing Frequency** | تكرار إرسال النتائج — 6 ساعات (خيارات: 15min، 1hr، 6hr) |
+| **Delegated Admin (GuardDuty/Hub/Config/Analyzer)** | حساب واحد (Security Tooling) يدير الخدمة للمنظمة كلها |
+| **Auto-enable** | الحسابات الجديدة تنضم للخدمة تلقائياً |
+| **FSBP (Foundational Security Best Practices)** | معيار AWS الأساسي — 30+ فحص، الحالة **READY** |
+| **CIS Benchmark** | معيار Center for Internet Security — أوسع من FSBP، هنا **PENDING** |
+| **Finding Aggregator (Security Hub)** | يجمع النتائج من حسابات/مناطق متعددة — All Regions |
+| **Access Analyzer (ORGANIZATION)** | يفحص سياسات الموارد على مستوى المنظمة — يكشف الوصول الخارجي/المشترك |
+| **Zone of Trust** | نطاق الثقة — هنا **Organization** (كل الحسابات) |
+| **External Access Finding** | مورد يمكن الوصول إليه من خارج Zone of Trust |
+
+---
+
+## 🎯 الشريحة 7 — التسجيل والمراقبة (Logging & Monitoring)
+
+### نص العرض:
+> "تسجيل مركزي **Immutable** لكل حسابات المنظمة."
+> 
+> **S3 Log Archive Bucket:**
+> - Name: `lz-log-archive-842843772392-us-east-1`
+> - Encryption: **SSE-KMS** (مفتاح **CMK** مخصص)
+> - **Versioning** مفعل، **BucketOwnerEnforced**، **Block Public Access**
+> - **Lifecycle**: Standard-IA (90 يوم) → Glacier (180 يوم) → Expire (365 يوم)
+> - **Bucket Policy**: TLS-only، DenyDelete، كتابة للمسار/سجلات التدفق/Config
+> 
+> **Org Trail (`lz-org-trail`):**
+> - Multi-region، **Log File Validation** مفعل
+> - Management Events: Read + Write
+> - نسخة في **CloudWatch Logs**: `/aws/cloudtrail/lz-org-trail`
+> - تشفير **KMS CMK** مخصص
+> 
+> **دليل التسليم:** **2,142 object** في السلة — **CloudTrail Logs** + **Digest** + **Config History**.
+> 
+> **إصلاح حرج:** أُزيل شرط `s3:x-amz-acl` من Bucket Policy — كان يتعارض مع **BucketOwnerEnforced** ويمنع تسليم Flow Logs.
+> 
+> **6 CloudWatch Alarms + Metric Filters:**
+> 1. **Root Usage** — استدعاءات API بالجذر
+> 2. **Console Login without MFA** — دخول كونسول بلا MFA
+> 3. **IAM Policy Changes** — إنشاء/تعديل/حذف سياسات
+> 4. **SCP Changes** — تغييرات سياسات المنظمة
+> 5. **Config Changes** — تغييرات Rules/Recorders
+> 6. **Unauthorized API Calls** — أخطاء `AccessDenied` / `UnauthorizedOperation`
+> 
+> **SNS Alerting:**
+> - Topic: `lz-security-alerts`
+> - Email: `Ahmed.attia.my@gmail.com`
+> - **EventBridge Rule**: Findings بـ Severity **HIGH/CRITICAL** → SNS
+> - **الحالة**: **PendingConfirmation** — يحتاج تأكيد يدوي (ضغط لينك في الإيميل أو إعادة إرسال من Console)"
+
+---
+
+### 🔧 المصطلحات التقنية في هذه الشريحة:
+
+| المصطلح | الشرح |
+|----------|-------|
+| **Immutable Logs** | سجلات غير قابلة للتغيير/الحذف — Versioning + منع حذف + KMS Encryption |
+| **S3 Log Archive Bucket** | السلة المركزية لكل السجلات — اسم فريد يحتوي Account ID + Region |
+| **SSE-KMS (Server-Side Encryption with KMS)** | تشفير جانب الخادم بمفتاح KMS — AWS تدير التشفير، أنت تدير المفتاح (CMK) |
+| **KMS CMK (Customer Master Key)** | مفتاح تشفير مخصص في KMS — تكلفة $1/شهر، يستخدم لتشفير/فك تشفير السجلات |
+| **S3 Versioning** | يحتفظ بكل نسخة من الكائن عند الكتابة/الحذف — حماية من الحذف العرضي، استعادة إصدارات سابقة |
+| **BucketOwnerEnforced** | إعداد يلغي ACLs تماماً — مالك الكائن = حساب السلة فقط، لا يمكن تغيير الملكية |
+| **Block Public Access** | يمنع أي وصول عام للسلة أو الكائنات (4 إعدادات) |
+| **S3 Lifecycle Policy** | انتقال تلقائي بين فئات التخزين: **Standard-IA** (90 يوم) → **Glacier** (180 يوم) → **Expire** (365 يوم) |
+| **Standard-IA (Infrequent Access)** | فئة تخزين للبيانات قليلة الوصول — تكلفة أقل من Standard |
+| **Glacier** | فئة تخزين أرشيفية منخفضة التكلفة جداً — استعادة من دقائق لساعات |
+| **Bucket Policy** | سياسة JSON على مستوى السلة — TLS-only، DenyDelete، أذونات كتابة للمسار/Flow Logs/Config |
+| **Org Trail (`lz-org-trail`)** | مسار CloudTrail واحد يسجل أحداث **كل حسابات المنظمة** مركزياً |
+| **Multi-region Trail** | يسجل أحداث من كل المناطق المدعومة تلقائياً |
+| **Log File Validation** | يوقع كل ملف تسليم بـ SHA-256 — ملف Digest لكل ساعة — يكشف أي تلاعب |
+| **CloudTrail Digest** | ملف موقّع كل ساعة يحتوي هاشات (SHA-256) للملفات المسلمة في تلك الساعة |
+| **Management Events** | أحداث عمليات التحكم (Create/Delete/Modify resources) — Read + Write |
+| **CloudWatch Logs Integration** | نسخة من أحداث CloudTrail في CloudWatch Logs — `/aws/cloudtrail/lz-org-trail` |
+| **CloudTrail Logs / Digest / Config History** | أنواع الكائنات في السلة: مسارات، ملخصات، تاريخ تهيئة Config |
+| **Metric Filter** | يستخرج قيم عددية من نصوص اللوقز (Regex pattern → numeric value) — مصدر للـ Alarms |
+| **CloudWatch Alarm** | يراقب مقياس، يغير الحالة (OK/ALARM/INSUFFICIENT) عند تجاوز عتبة |
+| **SNS Topic (`lz-security-alerts`)** | قناة بث رسائل (Fan-out) لمشتركين متعددين |
+| **EventBridge Rule** | Event Pattern + Targets — هنا: Security Findings (HIGH/CRITICAL) → SNS Topic |
+| **Finding Severity (HIGH/CRITICAL)** | خطورة النتيجة — HIGH = تأثير محتمل، CRITICAL = تأثير مؤكد/نشط |
+| **PendingConfirmation** | حالة اشتراك SNS بانتظار تأكيد صاحب الإيميل (ضغط لينك) |
+
+---
+
+## 🎯 الشريحة 8 — نتائج الاختبارات والتحديات (Tests & Challenges)
+
+### نص العرض:
+> "**كل الفحوصات الآلية PASS (11/11):**
+> - `terraform fmt -check` / `validate` — 5 Stacks
+> - آخر `terraform plan` — **No changes** (Zero Drift)
+> - Organization: 7 حسابات Active، 4 OUs
+> - Identity Center: 5 Groups / 5 Permission Sets / 24 Assignments
+> - Network: 3 VPCs / 15 Subnets / 3 Flow Logs Active
+> - Logging: Trail + Digest + Config Objects في S3
+> - Config / GuardDuty / Security Hub / Analyzer: ENABLED / READY / ACTIVE
+> - IAM Users: **0** | Budget Spend: **$0.00 / $1**
+> 
+> **Test Case Summary (62 PASS، 5 OPEN، 10 NOT RUN):**
+> - Part 1: 11 PASS، 1 OPEN (Root MFA لـ 6 حسابات)
+> - Part 2: 12 PASS، 1 OPEN، 3 NOT RUN (تحتاج مستخدم SSO بشري)
+> - Part 3: 15 PASS، 1 PARTIAL (Flow Logs بلا Traffic — لا EC2)
+> - Part 4: 24 PASS، 2 OPEN (SNS Pending، Aggregator Data جزئي)
+> 
+> **13 تحدي تم حلها:**
+> 1. Root لا يقدر يعمل Assume Role → مستخدم IAM مؤقت (`lz-bootstrap-admin`)
+> 2. المنظمة موجودة مسبقاً → `terraform import` بدل الإنشاء
+> 3. ARN خاطئ لـ `ViewOnlyAccess` → تصحيح لـ `job-function/ViewOnlyAccess`
+> 4. FSBP Subscription Timeout → `taint` + re-apply → وصل READY
+> 5. Delegated Admin أخفى الـ 3 Org Rules → إعادة إنشاء من **الحساب الإداري فقط**
+> 6. Terraform أراد يعيد إنشاء Rules → `terraform apply -refresh-only`
+> 7. `egress = []` على SGs أزال 9 قواعد Egress → إزالة السطر + إعادة إنشاء
+> 8. Flow Logs لا توصل S3 → إزالة شرط `s3:x-amz-acl` (يتعارض مع BucketOwnerEnforced)
+> 9. Drift في Service Principals → إضافة `config-multiaccountsetup` + `account.amazonaws.com`
+> 10. إعادة تسمية الحسابات فشلت → تفعيل **Trusted Access** لـ `account.amazonaws.com`
+> 11. حذف Access Key قبل User → استخدام **Root Login Session** لإكمال الحذف
+> 12. Dashboard كان في Part 4 → أُزيل (يخص Part 7 — خارج النطاق)
+> 13. Budget كان $20 → أصبح **$1** (تنبيه فقط، مش سقف)"
+
+---
+
+### 🔧 المصطلحات التقنية في هذه الشريحة:
+
+| المصطلح | الشرح |
+|----------|-------|
+| **terraform fmt / validate / plan / apply / import / taint / refresh-only** | أوامر Terraform الأساسية — تنسيق، تحقق، معاينة، تنفيذ، استيراد، وسم، تحديث State فقط |
+| **Zero Drift** | الكود مطابق 100% للواقع — آخر `plan` = **No changes** |
+| **Stack** | مجلد Terraform مستقل يُنشر ككل — 5 Stacks: 00-bootstrap, 10-identity, 20-logging, 30-security, 40-network |
+| **Test Case States** | **PASS** (نجح)، **OPEN** (مفتوح/يدوي)، **PARTIAL** (جزئي)، **NOT RUN** (لم يُنفذ) |
+| **Root Assume Role** | الجذر لا يقدر يعمل `sts:AssumeRole` — حل: مستخدم IAM مؤقت بـ `AdministratorAccess` |
+| **terraform import** | يربط مورد موجود في AWS بالكود دون إعادة إنشائه — استخدم للمنظمة الموجودة |
+| **ARN (Amazon Resource Name)** | معرف فريد للمورد — صيغة: `arn:partition:service:region:account:resource` |
+| **ViewOnlyAccess / job-function/** | Managed Policy للقراءة فقط — ARN الصحيح: `arn:aws:iam::aws:policy/job-function/ViewOnlyAccess` |
+| **FSBP Subscription** | تفعيل معيار FSBP في Security Hub — استغرق وقتاً → `taint` + re-apply |
+| **taint** | وسم مورد لتدميره وإعادة إنشائه في الـ apply التالي |
+| **Delegated Admin hid Org Rules** | جعل المدير المفوض (Security Tooling) القواعد التنظيمية تختفي — الحل: إعادة إنشاؤها من **الحساب الإداري فقط** |
+| **refresh-only** | `terraform apply -refresh-only` — يقرأ الحالة من AWS ويحدث State File فقط (لا تغييرات) |
+| **Egress Rules** | قواعد الخروج في Security Group — `egress = []` أزال 9 قواعد بالخطأ |
+| **Stateful (SG) vs Stateless (NACL)** | SG يسمح بالرد تلقائياً، NACL يفحص كل حزمة — فرق جوهري في التصميم |
+| **s3:x-amz-acl Condition** | شرط في Bucket Policy يطلب ACL محدد — يتعارض مع **BucketOwnerEnforced** (يلغي ACLs) |
+| **Service Principal Drift** | مبادئ خدمة مفقودة في الكود — أضيف: `config-multiaccountsetup.amazonaws.com`، `account.amazonaws.com` |
+| **Trusted Access (account.amazonaws.com)** | تفعيل خدمة Organizations API للعمل عبر الحسابات — مطلوب لإعادة التسمية |
+| **Root Login Session** | جلسة كونسول للجذر تسمح بعمليات IAM حتى بدون Access Keys — استخدمت لحذف المستخدم بعد حذف مفتاحه |
+| **Alert Threshold vs Hard Cap** | الميزانية ترسل تنبيه فقط (**Alert Threshold**) — لا توقف الخدمات (**Hard Cap غير موجود**) |
+
+---
+
+## 🎯 الشريحة 9 — التكلفة وخطة التصفير (Cost & Zero-Cost Plan)
+
+### نص العرض:
+> "**الحالي: $0.00/شهر.** الميزانية $1 = **Alert Threshold فقط** (مش Hard Cap)."
+> 
+> **بعد انتهاء الـ Free Trials (30 يوم) — التقدير ~$9–11/شهر:**
+> - **KMS CMK**: ~$1/شهر (مفتاح واحد)
+> - **S3 Storage**: بنسات (حسب الحجم)
+> - **Config Rules** (3 Org Rules): ~$6/شهر (بعد الـ Trial، لكل Account)
+> - **GuardDuty**: Usage-based (Trial 30 يوم)
+> - **Security Hub (FSBP)**: Per Finding (Trial 30 يوم)
+> - **CloudWatch Alarms** (6): ~$2.40/شهر ($0.10/Alarm + Metrics)
+> - **NAT / EC2 / Data Transfer**: **$0** (لا موارد من الأساس)
+> 
+> **خطة التصفير بعد التسليم (تنفذ يدوياً):**
+> 1. حذف 3 **Config Rules** → يوفر ~$6/شهر
+> 2. تعطيل **GuardDuty** (من حساب Security Tooling)
+> 3. تعطيل **Security Hub** (من حساب Security Tooling)
+> 4. حذف 6 **CloudWatch Alarms** + **Metric Filters** → يوفر ~$2.40/شهر
+> 5. إيقاف **Config Recorders** (اختياري) → توفير إضافي
+> 
+> **ما يُحفظ (قيمة تدقيقية، تكلفة شبه صفر):**
+> - **S3 Log Archive + Org Trail** (بنسات)
+> - **KMS CMK** ($1/شهر — مطلوب لفك تشفير اللوقز القديمة)
+> - **VPCs / SGs / NACLs / Endpoints** (مجانية)
+> - **Identity Center + Permission Sets** (مجانية)
+> - **Access Analyzer** (مجاني)
+> - **Budget $1** (مجاني)"
+
+---
+
+### 🔧 المصطلحات التقنية في هذه الشريحة:
+
+| المصطلح | الشرح |
+|----------|-------|
+| **Alert Threshold** | حد تنبيه فقط — يرسل إشعار عند التجاوز، **لا يوقف الخدمات** |
+| **Hard Cap** | سقف صلب يوقف الخدمات عند الوصول — **غير موجود في AWS Budgets** |
+| **Free Tier / Free Trial** | حصة مجانية دائمة أو فترة تجريبية — GuardDuty/Hub/Config: 30 يوم مجاناً |
+| **Config Rule Evaluation Cost** | كل تقييم لقاعدة = تكلفة — بعد الـ Trial: ~$0.003 لكل تقييم |
+| **GuardDuty Data Sources Cost** | VPC Flow Logs + DNS Logs + CloudTrail — تُحتسب بال GB بعد الـ Trial |
+| **Security Hub Findings Cost** | كل نتيجة فحص = تكلفة — بعد الـ Trial: Per Finding |
+| **CloudWatch Metrics Cost** | $0.30/مقياس/شهر (أول 10k) — مقاييس مخصصة من Metric Filters |
+| **Metric Filter Cost** | $0.50/فلتر/شهر — يحول نص اللوقز لمقياس رقمي |
+| **CloudWatch Alarm Cost** | $0.10/إنذار/شهر + تكلفة المقياس المراقب |
+| **KMS CMK Cost** | $1/شهر لكل مفتاح + $0.03/10k طلبات — ~$1/شهر للمفتاح الواحد |
+| **NAT Gateway Cost** | ~$0.045/ساعة + $0.045/GB معالج — **$0** (غير مستخدم) |
+| **Data Transfer Cost** | بين AZs، Regions، Internet — **$0** (لا موارد) |
+| **Config Rules Deletion** | حذف الـ 3 Org Rules → يوقف تكلفة التقييمات (~$6/شهر) |
+| **GuardDuty / Security Hub Disable** | تعطيل من حساب Security Tooling (Delegated Admin) — يوقف التكلفة تماماً |
+| **CloudWatch Alarms + Metric Filters Deletion** | حذف 6 إنذارات + 6 فلاتر → يوفر ~$2.40/شهر |
+| **Config Recorder Stop** | إيقاف المسجلات (لا تسجيل تغييرات) — توفير إضافي، اختياري |
+| **S3 Log Archive + Org Trail Retention** | يُحفظان — بنسات تكلفة، قيمة تدقيقية عالية، KMS مطلوب لفك التشفير |
+| **VPC / SG / NACL / Endpoint Cost** | **مجانية** — لا تكلفة للبنية التحتية الشبكية |
+| **Identity Center / Permission Sets Cost** | **مجانية** — لا تكلفة للخدمة |
+| **Access Analyzer Cost** | **مجاني** — لا تكلفة |
+| **Budget Cost** | **مجاني** — لا تكلفة للميزانية نفسها |
+
+---
+
+## 🎯 الشريحة 10 — الخطوات التالية والتسليم (Next Steps & Handoff)
+
+### نص العرض:
+> "**3 إجراءات يدوية مطلوبة قبل التسليم النهائي:**
+> 
+> 1. **تأكيد اشتراك SNS** (5 دقايق) — افتح إيميل `Ahmed.attia.my@gmail.com`، اضغط **Confirm subscription** لـ `lz-security-alerts`. أو أعد الإرسال من Console → SNS → Topics → Subscriptions.
+> 
+> 2. **تفعيل Root MFA على 6 حسابات** (30–45 دقيقة) — لكل حساب: متصفح **Incognito** → Console → **Root User** → **Forgot Password** → إعادة تعيين عبر الإيميل (كلهم aliases على `Ahmed.attia.my+...@gmail.com`) → **Security Credentials** → **Assign MFA** → **Authenticator App** → امسح QR → كودين متتاليين. **ممنوع إنشاء Root Access Keys أبداً.**
+> 
+> 3. **Screenshots التسليم** (20–30 دقيقة) — حسب `screenshots/README.md`: شجرة المنظمة، الميزانية، Root MFA، مجموعات SSO/Assignments، VPCs/Subnets/SGs/Flow Logs، Trail/Bucket Policy، Config/GD/Hub/Analyzer/Alarms. استخدم `us-east-1`، أخفِ البيانات الحساسة.
+> 
+> **ملفات التسليم (في `reports/`):**
+> - `ROWAD-Executive-Infographic.pdf` — صفحة واحدة للإدارة
+> - `ROWAD-10-Slide-Presentation.pdf` — هذا العرض
+> - `ROWAD-Project-Report.pdf` — 11 صفحة تفصيل بالعربي
+> - `PROJECT-REVIEW-RECORD.md` — سجل تقني كامل
+> - `QUICK-REFERENCE.md` — معرفات الحسابات، أوامر، إجراءات سريعة
+> - كود **Terraform**: `terraform/` (5 Stacks + Modules، `fmt/validate` PASS)
+> - أدلة **CLI**: `tests/evidence/part1..4/`
+> 
+> **المستقبل (Parts 5–7 — خارج النطاق):**
+> - Part 5: **SCPs**، **Tag Policies**، **Permission Boundaries**
+> - Part 6: **Compliance Dashboard** (Security Hub + Config Aggregation)
+> - Part 7: **CloudWatch Dashboard** (Operational Visibility)
+> - **CI/CD**: **GitHub Actions + OIDC Role** (بدون Long-lived Keys)
+> 
+> **الحالة النهائية:** **Deployed · Verified · Zero Drift · Zero IAM Users · $0.00 Spend — 100% In-Scope (Parts 1–4)، 57% Original Design (Parts 1–7).**"
+
+---
+
+### 🔧 المصطلحات التقنية في هذه الشريحة:
+
+| المصطلح | الشرح |
+|----------|-------|
+| **SNS Subscription Confirmation** | تأكيد الاشتراك في Topic — ضغط لينك في الإيميل أو إعادة طلب من Console |
+| **Incognito / Private Window** | نافذة متخفية — لا تستخدم Cookies/جلسة حالية — ضرورية لتسجيل دخول Root بحساب مختلف |
+| **Root User** | مالك الحساب — صلاحيات مطلقة، لا يمكن تقييده بـ IAM Policies |
+| **Forgot Password Flow** | إعادة تعيين كلمة مرور الجذر عبر الإيميل — خطوة ضرورية قبل تفعيل MFA |
+| **Security Credentials (Console)** | صفحة إدارة MFA، Access Keys، Signing Certificates — لتفعيل Root MFA |
+| **Assign MFA / Authenticator App (TOTP)** | إضافة جهاز MFA — تطبيق يولد رموز Time-based One-Time Password كل 30 ثانية |
+| **Root Access Keys** | مفاتيح وصول الجذر — **ممنوعة تماماً** — مكافئة لصلاحيات مطلقة غير قابلة للتدوير بسهولة |
+| **Email Aliases (+ addressing)** | `Ahmed.attia.my+logarchive@gmail.com` — بريد واحد يستقبل لكل الحسابات |
+| **Screenshots Checklist** | قائمة لقطات شاشة مطلوبة للتسليم — في `screenshots/README.md` |
+| **SCP (Service Control Policy)** | سياسة تحكم خدمة — تمنع إجراءات حتى لو IAM سمحتها — Part 5 |
+| **Tag Policies** | فرض وسم (Tags) موحد على الموارد عبر المنظمة — Part 5 |
+| **Permission Boundaries** | حد أقصى للصلاحيات التي يمكن أن يمنحها Role — Part 5 |
+| **Compliance Dashboard** | لوحة امتثال موحدة (Security Hub Findings + Config Compliance) — Part 6 |
+| **Config Aggregation** | تجميع بيانات Config من حسابات متعددة في مكان واحد |
+| **CloudWatch Dashboard** | لوحة مرئية مخصصة للمقاييس والسجلات والإنذارات — Part 7 |
+| **Operational Visibility** | رؤية تشغيلية موحدة لصحة البنية التحتية |
+| **CI/CD (Continuous Integration / Continuous Deployment)** | تكامل ونشر مستمر — أتمتة البناء والاختبار والنشر |
+| **GitHub Actions** | منصة CI/CD مدمجة في GitHub |
+| **OIDC (OpenID Connect)** | معيار هوية مفتوح — يسمح لـ GitHub Actions بطلب Role في AWS بتبادل Token (بدون Keys مخزنة) |
+| **OIDC Role / Role-to-Assume** | دور IAM في AWS يثق في GitHub Actions OIDC Provider — `aws-actions/configure-aws-credentials` |
+| **Long-lived Keys** | Access Keys لا تنتهي صلاحيتها — **مخاطرة أمنية، ممنوعة** |
+| **Short-lived Credentials / STS Tokens** | رموز مؤقتة (دقائق/ساعات) — `sts:AssumeRole`، `sts:AssumeRoleWithWebIdentity` — المعيار الآمن |
+| **Terraform Re-activation** | إعادة إنشاء Bootstrap User + Key → `aws configure --profile lz-deployer` → `terraform plan/apply` → **حذف المستخدم والمفتاح** |
+| **In-Scope vs Out-of-Scope** | في النطاق (Parts 1–4، 100%) vs خارج النطاق (Parts 5–7، بالاتفاق) |
+| **Original Design** | التصميم الأصلي الكامل (7 Parts) — المنفذ 57% منه |
+
+---
+
+---
+
+## 📋 ملخص سريع للمصطلحات الأكثر تكراراً (للحفظ)
+
+| الاختصار | المعنى | الفئة |
+|----------|--------|-------|
+| **OU** | Organizational Unit | Organizations |
+| **SCP** | Service Control Policy | Organizations |
+| **CIDR** | Classless Inter-Domain Routing | Networking |
+| **AZ** | Availability Zone | Networking |
+| **IGW** | Internet Gateway | Networking |
+| **NAT GW** | NAT Gateway | Networking |
+| **SG** | Security Group | Networking/Security |
+| **NACL** | Network ACL | Networking/Security |
+| **CMK** | Customer Master Key (KMS) | Encryption |
+| **SSE-KMS** | Server-Side Encryption with KMS | Encryption |
+| **FSBP** | Foundational Security Best Practices | Security |
+| **IaC** | Infrastructure as Code | DevOps |
+| **SSO** | Single Sign-On | Identity |
+| **MFA** | Multi-Factor Authentication | Identity |
+| **TOTP** | Time-based One-Time Password | Identity |
+| **OIDC** | OpenID Connect | Identity/DevOps |
+| **STS** | Security Token Service | Identity |
+| **ARN** | Amazon Resource Name | General |
+| **CLI** | Command Line Interface | General |
+| **API** | Application Programming Interface | General |
+| **VPC** | Virtual Private Cloud | Networking |
+| **S3** | Simple Storage Service | Storage |
+| **KMS** | Key Management Service | Encryption |
+| **SNS** | Simple Notification Service | Messaging |
+| **CloudWatch** | Monitoring & Observability | Monitoring |
+| **CloudTrail** | API Activity Logging | Logging |
+| **Config** | Resource Configuration Tracking | Security |
+| **GuardDuty** | Threat Detection | Security |
+| **Security Hub** | Security Posture Management | Security |
+| **Access Analyzer** | Resource Policy Analysis | Security |
+| **EventBridge** | Event Bus / Router | Messaging |
+| **Organizations** | AWS Organizations | Governance |
+
+---
+
+## ✅ قاعدة ذهبية للعرض:
+
+> **المصطلح بالإنجليزية** → **شرح بجملة عربية واحدة** → **مثال من المشروع**
+
+**مثال:**
+> "نستخدم **Security Groups** (SG) — جدار ناري *Stateful* على مستوى الإنستنس، بفرق عن **NACL** اللي هو *Stateless* على مستوى الـ Subnet. عندنا 3 SGs لكل VPC: **Web** (Ingress 80/443، Egress 8080)، **App** (Ingress 8080، Egress 3306+443)، **Data** (Ingress 3306، **Egress = 0** — عزل كامل)."
+
+---
+
+**هذا السكريبت يغطي 100% من المصطلحات التقنية في المشروع تحت كل شريحة.** بالتوفيق! 🚀

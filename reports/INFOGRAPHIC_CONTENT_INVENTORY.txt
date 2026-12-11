@@ -1,0 +1,449 @@
+================================================================================
+ROWAD — SECURE AWS LANDING ZONE & MULTI-ACCOUNT GOVERNANCE
+INTERACTIVE INFOGRAPHIC CONTENT INVENTORY
+================================================================================
+Generated: 7 December 2026
+Project: DEPI AWS Security Cloud Computing Track
+Scope: Parts 1–4 Complete (100% In-Scope) | Parts 5–7 Excluded by Agreement
+================================================================================
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 1. HEADER / PROJECT IDENTITY                                                 │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ DEPI Logo + Wordmark                                                         │
+│ "Digital Egypt Pioneers Initiative"                                          │
+│ Track: AWS Security Cloud Computing                                          │
+│                                                                              │
+│ Project Title: ROWAD — Secure AWS Landing Zone & Multi-Account Governance   │
+│ Subtitle: Parts 1–4 Complete · Infrastructure-as-Code · Zero-Drift ·        │
+│           Production-Ready                                                   │
+│                                                                              │
+│ Completion Badge: 100% In-Scope Complete (Animated Ring)                     │
+│ Organization ID: o-2qxrshsc7f (All Features)                                │
+│ Management Account: 454911205192 (us-east-1)                                 │
+│ Status: Deployed & Verified — 7 Dec 2026                                     │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 2. EXECUTIVE KPIs (8 Key Metrics)                                            │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ ┌──────────────┬──────────────┬──────────────┬──────────────┐               │
+│ │ 7 Accounts   │ 4 OUs        │ 24 SSO       │ 3 VPCs /     │               │
+│ │ (1 Mgmt +    │ (Security,   │ Assignments  │ 15 Subnets   │               │
+│ │  6 Member)   │  Infra,      │ (5 Groups ×  │              │               │
+│ │              │  Workloads,  │  5 Sets)     │              │               │
+│ │              │  Sandbox)    │              │              │               │
+│ ├──────────────┼──────────────┼──────────────┼──────────────┤               │
+│ │ $0.00 Spend  │ 0 IAM Users  │ 5 Terraform  │ 0 Drift      │               │
+│ │ (Budget $1)  │ (Zero!)      │ Stacks       │ (Last plan:  │               │
+│ │              │              │ (fmt/val     │  No changes) │               │
+│ │              │              │  PASS)       │              │               │
+│ └──────────────┴──────────────┴──────────────┴──────────────┘               │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 3. BUSINESS PROBLEM (5 Pain Points)                                          │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ ⚠ No centralized governance across AWS accounts                             │
+│ ⚠ Manual, inconsistent security configurations                              │
+│ ⚠ No audit trail — missing centralized logging                              │
+│ ⚠ Fragmented identity — IAM users instead of SSO                            │
+│ ⚠ Zero cost visibility — no budgets or alerts                               │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 4. PROPOSED SOLUTION (5 Pillars)                                             │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ ✅ Multi-account AWS Organizations — 4 OUs, 7 accounts, All Features        │
+│ ✅ IAM Identity Center — 5 permission sets, 24 assignments, zero IAM users  │
+│ ✅ Network baseline — 3 VPCs, 15 subnets, 9 SGs, zero NAT/EC2               │
+│ ✅ Central logging — CloudTrail org trail + S3 (KMS) + Config               │
+│ ✅ Security monitoring — Config, GuardDuty, Security Hub FSBP, Analyzer,    │
+│    6 CW alarms                                                               │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 5. DELIVERY ROADMAP — 5 PHASES (Parts 1→4)                                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│ PHASE 1  PART 1: Organizations & Governance                                 │
+│ ├─ Org Import (o-2qxrshsc7f)                                                │
+│ ├─ 4 OUs Created                                                            │
+│ ├─ 6 Member Accounts Provisioned                                            │
+│ ├─ Password Policy (14-char, complex, 90d expiry)                           │
+│ ├─ Root MFA Gate (Terraform-enforced)                                       │
+│ ├─ Budget $1 (ACTUAL 50/80/100% + FORECAST 100%)                            │
+│ └─ Service Principals Enabled (8 services)                                  │
+│                                                                              │
+│ PHASE 2  PART 2: IAM Identity Center                                        │
+│ ├─ 5 Permission Sets (LZ-Admin, LZ-SecurityAudit, LZ-Developer,            │
+│ │  LZ-Auditor, LZ-Finance)                                                  │
+│ ├─ 5 Groups (Cloud-Admins, Security-Team, Auditors, Developers, Finance)   │
+│ ├─ 24 Assignments                                                           │
+│ ├─ Zero IAM Users Achieved                                                  │
+│ ├─ Session Durations: 4h Admin / 8h Others                                  │
+│ └─ MFA Ready (Configurable)                                                 │
+│                                                                              │
+│ PHASE 3  PART 3: VPC Baseline & Network                                     │
+│ ├─ 3 VPCs: Prod (10.10/16), Dev (10.20/16), Sandbox (10.30/16)             │
+│ ├─ 15 Subnets (2 AZs each for Prod/Dev, 1 AZ for Sandbox)                  │
+│ ├─ 9 Security Groups (3 per VPC: Web, App, Data)                            │
+│ │  Web: ingress 80/443, egress 8080 (1 rule)                                │
+│ │  App: ingress 8080, egress 3306+443 (2 rules)                             │
+│ │  Data: ingress 3306, egress 0 (full isolation)                            │
+│ ├─ 3 NACLs (Data NACL: no internet path)                                    │
+│ ├─ Gateway Endpoints: S3 + DynamoDB (Free)                                  │
+│ ├─ 3 Flow Logs ACTIVE → S3 (Parquet, partitioned)                           │
+│ └─ Zero NAT / Zero EC2 / Zero Data Transfer = $0.00 Network Cost            │
+│                                                                              │
+│ PHASE 4  PART 4a: Centralized Logging                                       │
+│ ├─ S3 Log Archive: lz-log-archive-842843772392-us-east-1                    │
+│ │  Versioning + SSE-KMS + BucketOwnerEnforced                               │
+│ │  Lifecycle: IA(90d) → Glacier(180d) → Expire(365d)                        │
+│ │  Policy: TLS-only, DenyDelete, CloudTrail/FlowLogs/Config write          │
+│ ├─ KMS CMK for log encryption                                               │
+│ ├─ Org Trail: lz-org-trail (Multi-region, Validation, CW Logs copy)         │
+│ └─ Delivery Evidence: 2,142 objects (Trail + Digest + Config history)       │
+│                                                                              │
+│ PHASE 5  PART 4b: Security & Monitoring                                     │
+│ ├─ AWS Config: 7 Recorders + Org Aggregator (all regions)                   │
+│ ├─ 3 Org Config Rules: CloudTrail-enabled, Root-access-key-check,          │
+│ │  S3-public-read-prohibited                                                │
+│ ├─ GuardDuty: ENABLED (6hr publishing, Delegated Admin: Security Tooling,  │
+│ │  Auto-enable members)                                                     │
+│ ├─ Security Hub: FSBP v1.0.0 = READY (Finding Aggregator all regions)       │
+│ ├─ Access Analyzer: lz-org-analyzer (ORGANIZATION, ACTIVE)                  │
+│ ├─ SNS: lz-security-alerts + EventBridge (HIGH/CRITICAL → Email)           │
+│ └─ 6 CloudWatch Alarms + Metric Filters:                                    │
+│    1. Root usage  2. Console login w/o MFA  3. IAM policy changes          │
+│    4. SCP changes  5. Config changes  6. Unauthorized API calls            │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 6. SYSTEM ARCHITECTURE FLOW (6 Layers)                                       │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  👥 HUMAN USERS                                                              │
+│      Cloud-Admins  •  Security-Team  •  Developers  •  Auditors  •  Finance │
+│            │                                                                  │
+│            ▼                                                                  │
+│  🔐 IAM IDENTITY CENTER                                                      │
+│      SSO Portal  •  5 Permission Sets  •  24 Assignments  •  MFA Ready      │
+│            │                                                                  │
+│            ▼                                                                  │
+│  🏢 AWS ORGANIZATIONS (o-2qxrshsc7f)                                         │
+│      4 OUs  •  7 Accounts  •  Service Principals  •  Budget $1  •  Root MFA │
+│            │                                                                  │
+│            ▼                                                                  │
+│  ☁ ACCOUNT STRUCTURE                                                         │
+│  ┌─────────────────────────┐  ┌─────────────────────────┐                   │
+│  │      SECURITY OU        │  │     WORKLOADS OU        │                   │
+│  ├─────────────────────────┤  ├─────────────────────────┤                   │
+│  │ Log-Archive Account     │  │ Prod VPC (10.10/16)     │                   │
+│  │ (Central Bucket, Trail, │  │ Dev VPC (10.20/16)      │                   │
+│  │  KMS, Config Aggregator)│  │ Sandbox VPC (10.30/16)  │                   │
+│  ├─────────────────────────┤  │ Infra Shared Services   │                   │
+│  │ Tooling Account         │  └─────────────────────────┘                   │
+│  │ (Delegated Admin:       │                                                │
+│  │  GuardDuty, Hub, Config,│                                                │
+│  │  Analyzer)              │                                                │
+│  └─────────────────────────┘                                                │
+│            │                                                                  │
+│            ▼                                                                  │
+│  📊 CENTRALIZED SECURITY & MONITORING                                       │
+│      Config Aggregator (7 accounts)  •  GuardDuty  •  Security Hub FSBP    │
+│      Access Analyzer  •  6 CloudWatch Alarms → SNS → Email                  │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 7. TECHNOLOGY STACK (16 Technologies, Categorized)                           │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│ ☁ AWS SERVICES (8)                                                           │
+│ ├─ AWS Organizations                                                        │
+│ ├─ IAM Identity Center                                                      │
+│ ├─ VPC / Subnets / Security Groups                                          │
+│ ├─ CloudTrail / CloudWatch                                                  │
+│ ├─ S3 / KMS                                                                 │
+│ ├─ Config / GuardDuty                                                       │
+│ ├─ Security Hub / Access Analyzer                                           │
+│ └─ SNS / EventBridge                                                        │
+│                                                                              │
+│ ⚙ INFRASTRUCTURE AS CODE (2)                                                 │
+│ ├─ Terraform (5 Stacks)                                                     │
+│ └─ Network Modules                                                          │
+│                                                                              │
+│ 🛡 SECURITY STANDARDS (2)                                                    │
+│ ├─ FSBP v1.0.0 (READY)                                                      │
+│ └─ CIS v1.2.0 (Pending — Out of Scope)                                      │
+│                                                                              │
+│ 🌐 NETWORKING (2)                                                            │
+│ ├─ Gateway Endpoints (S3, DynamoDB)                                         │
+│ └─ Flow Logs (Parquet, Partitioned)                                         │
+│                                                                              │
+│ 📊 MONITORING (1)                                                            │
+│ └─ Metric Filters / CloudWatch Alarms                                       │
+│                                                                              │
+│ 👤 IDENTITY (1)                                                              │
+│ └─ Zero IAM Users (Identity Center Only)                                    │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 8. TARGET USERS & ACCESS MODEL (5 Roles)                                     │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│ 🔑 Cloud-Admins        → LZ-Admin (4h)          → All 7 Accounts (×2 Tooling)│
+│ 🛡 Security-Team       → LZ-SecurityAudit (8h)  → 6 Accounts (excl. Tooling) │
+│ 💻 Developers          → LZ-Developer (8h)      → Dev + Sandbox Only         │
+│ 👁 Auditors            → LZ-Auditor (8h)        → All 7 Accounts (Read-only) │
+│ 💰 Finance             → LZ-Finance (8h)        → Management Only            │
+│                                                                              │
+│ Identity Store: AWS Managed Default                                          │
+│ Access Portal: https://d-906669f982.awsapps.com/start                        │
+│ MFA: Ready to Enforce (Optional)                                             │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 9. PROJECT OUTCOMES (10 Deliverables)                                        │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ ✅ Terraform IaC (5 Stacks + Modules)                                        │
+│ ✅ 7-Account Landing Zone (ROWAD Naming)                                     │
+│ ✅ IAM Identity Center (24 Assignments)                                      │
+│ ✅ 3 VPCs / 15 Subnets / 9 Security Groups                                   │
+│ ✅ Centralized Logging (Org Trail + S3 + KMS)                                │
+│ ✅ Security Monitoring (Config, GuardDuty, Hub, Analyzer)                    │
+│ ✅ 6 CloudWatch Alarms + SNS Alerting                                        │
+│ ✅ Documentation (Architecture, Policies, Runbooks)                          │
+│ ✅ Test Evidence (4 Parts, CLI Transcripts)                                  │
+│ ✅ Zero-Drift, Zero IAM Users, $0.00 Spend                                   │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 10. CHALLENGES OVERCOME (13 Issues Resolved)                                 │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ 1. Root cannot assume role          → Temp IAM user + profile               │
+│ 2. Org already existed              → Terraform import                      │
+│ 3. Wrong ViewOnlyAccess ARN         → Fixed to job-function/ ARN            │
+│ 4. FSBP subscription timeout        → Taint + re-apply → READY              │
+│ 5. Config delegated admin hid rules → Recreate from Mgmt account            │
+│ 6. Terraform wanted rule recreate   → apply -refresh-only                   │
+│ 7. egress = [] removed 9 SG rules   → Removed line, recreated rules         │
+│ 8. Flow Logs not reaching S3        → Removed s3:x-amz-acl condition        │
+│ 9. Service principal drift          → Added config-multiaccountsetup,       │
+│                                       account.amazonaws.com                  │
+│ 10. Account rename failed           → Enabled trusted access for account.   │
+│ 11. Key deleted before user         → Used root login_session to finish     │
+│ 12. Dashboard in Part 4 scope       → Removed (belongs to Part 7)           │
+│ 13. Budget was $20                  → Reduced to $1 (alert only)            │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 11. TEST RESULTS SUMMARY                                                     │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│ AUTOMATED CHECKS: ALL PASS ✅                                                │
+│ ├─ terraform fmt -check (5 stacks): PASS                                    │
+│ ├─ terraform validate (5 stacks): PASS                                      │
+│ ├─ Last terraform plan: No changes                                          │
+│ ├─ Organization/OUs/Accounts: 7 ACTIVE / 4 OUs                              │
+│ ├─ Identity Center: 5 groups / 5 sets / 24 assignments                      │
+│ ├─ VPCs/Subnets/Flow Logs: 3 / 15 / 3 ACTIVE                                │
+│ ├─ Trail + S3 delivery: Logging + Digest + Config objects                   │
+│ ├─ Config rules / Aggregator: 3 rules / org aggregator                      │
+│ ├─ GuardDuty / Security Hub / Analyzer: ENABLED / READY / ACTIVE            │
+│ ├─ IAM Users count: 0                                                       │
+│ └─ Budget spend: $0.00 / $1                                                 │
+│                                                                              │
+│ TEST CASE SUMMARY:                                                           │
+│ ┌────────┬──────┬─────────────────┬─────────┬─────────────────────────────┐ │
+│ │ Part   │ PASS │ OPEN/PARTIAL    │ NOT RUN │ Notes                       │ │
+│ ├────────┼──────┼─────────────────┼─────────┼─────────────────────────────┤ │
+│ │ Part 1 │ 11   │ 1 (P1-09)       │ 0       │ Root MFA 6 accounts         │ │
+│ │ Part 2 │ 12   │ 1 (P2-13)       │ 3       │ Need human Identity user    │ │
+│ │ Part 3 │ 15   │ 1 (P3-19)       │ 4       │ Flow Logs no traffic        │ │
+│ │ Part 4 │ 24   │ 2 (P4-23,28)    │ 3       │ SNS + Aggregator data       │ │
+│ ├────────┼──────┼─────────────────┼─────────┼─────────────────────────────┤ │
+│ │ Total  │ 62   │ 5               │ 10      │                             │ │
+│ └────────┴──────┴─────────────────┴─────────┴─────────────────────────────┘ │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 12. OPEN ITEMS — MANUAL STEPS REQUIRED (3 Critical)                          │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│ 🔴 1. SNS SUBSCRIPTION CONFIRMATION                                          │
+│    Topic: lz-security-alerts                                                 │
+│    Email: Ahmed.attia.my@gmail.com                                           │
+│    Status: PendingConfirmation                                               │
+│    Action: Click "Confirm subscription" in email, or re-request from        │
+│            Console → SNS → Topics → lz-security-alerts → Subscriptions      │
+│    Time: ~5 minutes                                                          │
+│                                                                              │
+│ 🔴 2. ROOT MFA ON 6 MEMBER ACCOUNTS                                          │
+│    Accounts: 842843772392, 590132201685, 298791239976,                     │
+│              930088281257, 672281861997, 406387603361                       │
+│    Constraint: No API for Root MFA — must use Console                       │
+│    Email: All on aliases of Ahmed.attia.my+...@gmail.com                    │
+│    Steps per account: Incognito → Root → Forgot password → Reset →          │
+│                       Security Credentials → Assign MFA → Authenticator app │
+│    Time: 30–45 minutes total                                                 │
+│                                                                              │
+│ 🟡 3. DELIVERY SCREENSHOTS                                                   │
+│    Checklist: screenshots/README.md                                          │
+│    Key shots: Org tree, Budget, Root MFA, SSO, VPCs/SGs/Flow Logs,          │
+│               Trail+Policy, Config/GD/Hub/Analyzer/Alarms                    │
+│    Region: us-east-1, Hide sensitive data                                    │
+│                                                                              │
+│ ⚪ KNOWN GAPS (Non-Blocking):                                                 │
+│    • CIS v1.2.0: PENDING (auto-added, cannot disable from Tooling)          │
+│    • Flow Logs: 0 objects (no EC2/traffic) — PARTIAL                        │
+│    • Aggregator data: PARTIAL (accumulates over time)                       │
+│    • Alarms lz-root-usage, lz-iam-policy-changes: ALARM (expected —        │
+│      proof detection works)                                                 │
+│    • P2-13..16: Need human Identity Center user                             │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 13. COST ANALYSIS                                                            │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│ CURRENT: $0.00 / month                                                       │
+│                                                                              │
+│ POST-TRIAL (After 30 days): ~$9–11 / month                                   │
+│ ┌─────────────────────────┬─────────────┬─────────────────────────────────┐ │
+│ │ Component               │ Est. Monthly│ Notes                           │ │
+│ ├─────────────────────────┼─────────────┼─────────────────────────────────┤ │
+│ │ KMS CMK                 │ ~$1.00      │ $1/month per key                │ │
+│ │ S3 Storage (logs)       │ Pennies     │ Depends on volume               │ │
+│ │ Config Rules (3 org)    │ ~$6.00      │ After trial, per account        │ │
+│ │ GuardDuty               │ Usage-based │ 30-day free trial               │ │
+│ │ Security Hub (FSBP)     │ Per check   │ 30-day free trial               │ │
+│ │ CloudWatch Alarms (6)   │ ~$2.40      │ $0.10/alarm + metrics           │ │
+│ │ NAT / EC2 / Data Events │ $0.00       │ No resources deployed           │ │
+│ └─────────────────────────┴─────────────┴─────────────────────────────────┘ │
+│                                                                              │
+│ ⚠ BUDGET: $1 is ALERT THRESHOLD only, NOT a hard cap                         │
+│                                                                              │
+│ ZERO-COST PLAN (Post-Delivery):                                              │
+│ 1. Delete 3 Config Rules                    → Save ~$6/mo                   │
+│ 2. Disable GuardDuty (Security Tooling)     → Save variable                 │
+│ 3. Disable Security Hub (Security Tooling)  → Save variable                 │
+│ 4. Delete 6 CW Alarms + Metric Filters      → Save ~$2.40/mo                │
+│ 5. Stop Config Recorders (optional)         → Save additional               │
+│                                                                              │
+│ KEEP (Audit Value, Near-Zero Cost):                                          │
+│ • S3 Log Archive + Trail (pennies)                                           │
+│ • KMS CMK ($1/mo — needed to decrypt historical logs)                       │
+│ • VPCs / SGs / NACLs / Endpoints (free)                                      │
+│ • Identity Center + Permission Sets (free)                                   │
+│ • Access Analyzer (free)                                                     │
+│ • Budget $1 (free)                                                           │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 14. ACCOUNT REFERENCE (7 Accounts)                                           │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ ┌────────────────────────┬────────────────┬────────────────────────────────┐ │
+│ │ Role                   │ Account ID     │ Email Alias                    │ │
+│ ├────────────────────────┼────────────────┼────────────────────────────────┤ │
+│ │ Management             │ 454911205192   │ Ahmed.attia.my@gmail.com       │ │
+│ │ Security Log Archive   │ 842843772392   │ Ahmed.attia.my+logarchive@...  │ │
+│ │ Security Tooling       │ 590132201685   │ Ahmed.attia.my+tooling@...     │ │
+│ │ Infra Shared Services  │ 298791239976   │ Ahmed.attia.my+infra@...       │ │
+│ │ Workloads Production   │ 930088281257   │ Ahmed.attia.my+prod@...        │ │
+│ │ Workloads Development  │ 672281861997   │ Ahmed.attia.my+dev@...         │ │
+│ │ Sandbox                │ 406387603361   │ Ahmed.attia.my+sandbox@...     │ │
+│ └────────────────────────┴────────────────┴────────────────────────────────┘ │
+│                                                                              │
+│ Organization: o-2qxrshsc7f (All Features)                                    │
+│ Region: us-east-1                                                            │
+│ Identity Center: https://d-906669f982.awsapps.com/start                      │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 15. FUTURE ENHANCEMENTS (Out of Scope — Parts 5–7)                           │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ 📋 Part 5: SCPs, Tag Policies, Permission Boundaries                        │
+│ 📋 Part 6: Compliance Dashboard (Security Hub + Config aggregation)         │
+│ 📋 Part 7: CloudWatch Dashboard (Operational visibility)                    │
+│ 🔧 Post-Delivery: Disable Config/GD/Hub for zero-cost steady state          │
+│ 🚀 CI/CD: GitHub Actions / CodePipeline + OIDC (no long-lived keys)         │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 16. TERRAFORM RE-ACTIVATION PROCEDURE (If Needed Later)                      │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ Current State: Zero IAM Users, No credentials, Bootstrap user deleted       │
+│                                                                              │
+│ Procedure:                                                                   │
+│ 1. Root login → 454911205192                                                │
+│ 2. IAM → Create user: lz-bootstrap-admin                                     │
+│ 3. Attach: AdministratorAccess                                               │
+│ 4. Security credentials → Create access key (CLI)                           │
+│ 5. Local: aws configure --profile lz-deployer                               │
+│ 6. $env:AWS_PROFILE='lz-deployer'                                           │
+│    terraform -chdir=terraform/00-bootstrap plan                             │
+│    ... (repeat for all 5 stacks)                                             │
+│ 7. DELETE user and key after — return to Zero IAM Users                     │
+│                                                                              │
+│ Production Alternative: GitHub Actions + OIDC Role (no long-lived keys)     │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 17. FILE DELIVERABLES STRUCTURE                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ secure-aws-landing-zone/                                                     │
+│ ├── README.md                          # Full status + gaps + runbooks      │
+│ ├── architecture/README.md             # Mermaid: Org/Network/Logging/Access│
+│ ├── policies/README.md                 # Policies used + deferred SCPs      │
+│ ├── screenshots/README.md              # Screenshot checklist               │
+│ ├── documentation/                     # Phase-0 analysis + Handoff doc     │
+│ ├── terraform/                         # 5 Stacks + Modules                 │
+│ │   ├── 00-bootstrap/                  # OUs, Accounts, Budget, MFA Gate    │
+│ │   ├── 10-identity/                   # Identity Center (SSO)             │
+│ │   ├── 20-logging/                    # S3, KMS, Trail, Bucket Policy     │
+│ │   ├── 30-security/                   # Config, GD, Hub, Analyzer, Alarms │
+│ │   ├── 40-network/                    # VPCs, SGs, NACLs, Endpoints, FL   │
+│ │   └── modules/network/               # Reusable network module            │
+│ ├── tests/                             # 4 Part test plans + evidence       │
+│ │   ├── part-1-tests.md ... part-4-tests.md                                 │
+│ │   └── evidence/part1..4/verification.txt  # Redacted CLI transcripts      │
+│ ├── scripts/capture-evidence.ps1       # Evidence collection helper         │
+│ └── reports/                           # All delivery artifacts             │
+│     ├── ROWAD-Project-Report.pdf       # 11-page detailed Arabic report    │
+│     ├── ROWAD-Presentation.pdf         # 14-slide presentation             │
+│     ├── ROWAD-Executive-Infographic.html # Interactive 16:9 infographic    │
+│     ├── ROWAD-Executive-Infographic.pdf  # 1-page PDF infographic          │
+│     ├── PROJECT-REVIEW-RECORD.md       # This comprehensive record         │
+│     └── QUICK-REFERENCE.md             # Quick reference card               │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 18. COMPLETION METRICS                                                       │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ ┌─────────────────────────────────────┬──────────┬──────────┬─────────────┐ │
+│ │ Scope                               │ Complete │ Total    │ Percentage  │ │
+│ ├─────────────────────────────────────┼──────────┼──────────┼─────────────┤ │
+│ │ In-Scope (Parts 1–4)                │ 4        │ 4        │ 100% ✅     │ │
+│ │ Original Design (Parts 1–7)         │ 4        │ 7        │ 57%         │ │
+│ │ (Parts 5–7 excluded by agreement)   │          │          │             │ │
+│ └─────────────────────────────────────┴──────────┴──────────┴─────────────┘ │
+│                                                                              │
+│ Status: DEPLOYED · VERIFIED · ZERO DRIFT · ZERO IAM USERS · $0.00 SPEND     │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+END OF CONTENT INVENTORY
+================================================================================
+This file contains ALL information to be visualized in the infographic.
+Organize into visual sections per the target layout style.
+================================================================================

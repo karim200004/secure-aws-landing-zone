@@ -22,3 +22,11 @@ output "account_names" {
   description = "Map of logical account name to AWS account name."
   value       = { for key, account in aws_organizations_account.this : key => account.name }
 }
+
+output "account_role_arns" {
+  description = "Cross-account role ARN in each member account."
+  value = {
+    for key, account in aws_organizations_account.this :
+    key => "arn:aws:iam::${account.id}:role/OrganizationAccountAccessRole"
+  }
+}

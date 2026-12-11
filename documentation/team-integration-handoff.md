@@ -2,7 +2,7 @@
 
 **Purpose:** Define what can be built in the current environment, what must be handed to the team, and the interface between this project's Parts 1–4 and the team's Parts 5+.
 
-**Status:** Draft — team inputs pending.
+**Status:** Parts 1–4 deployed live on 2 December 2026. The environment constraints in this document describe an earlier sandbox and no longer apply; see `README.md` for the current state.
 
 **Date:** 24 November 2026
 
@@ -12,9 +12,9 @@
 
 | Environment | Account | Plan | Credits | Usable for Parts 1–4? |
 |---|---|---|---|---|
-| Builder ID sandbox | `745019813352` ("project team") | FREE | $99.99 | **No** — SCPs deny core services |
-| Standalone root | `184285998974` | not activated | unknown | No — requires payment method |
-| Standalone root | `858505629118` | not activated | unknown | No — requires payment method |
+| Builder ID sandbox | `<SANDBOX_ACCOUNT_ID>` ("project team") | FREE | $99.99 | **No** - SCPs deny core services |
+| Standalone root | `<ACCOUNT_ID_A>` | not activated | unknown | No - requires payment method |
+| Standalone root | `<ACCOUNT_ID_B>` | not activated | unknown | No - requires payment method |
 
 ### Confirmed SCP denials in the Builder ID sandbox
 
@@ -46,14 +46,14 @@ The deliverable therefore becomes: **complete IaC + documentation + limited live
 
 | Stack | Contents | State |
 |---|---|---|
-| `terraform/00-bootstrap` | Organization, 4 OUs, 6 accounts, budget, password policy, root-MFA gate | Written, `validate` passes, plan = 14 add |
-| `terraform/10-identity` | Identity Center groups, permission sets, account assignments | To write |
-| `terraform/20-logging` | Log archive S3 + KMS, organization trail, Config recorder/aggregator | To write |
-| `terraform/30-security` | GuardDuty, Security Hub, Access Analyzer, member enablement | To write |
-| `terraform/40-network` | 3-tier VPC per workload account, 2 AZs, no NAT, gateway endpoints | To write |
-| `terraform/modules` | Reusable modules for VPC, logging bucket, security baseline | To write |
+| `terraform/00-bootstrap` | Organization, 4 OUs, 6 accounts, budget, password policy, root-MFA gate | Deployed; no drift |
+| `terraform/10-identity` | Identity Center groups, permission sets, 24 account assignments | Deployed; no drift |
+| `terraform/20-logging` | Log archive S3 + KMS, organization trail, CloudWatch Logs copy, Config delivery permissions | Deployed; no drift |
+| `terraform/30-security` | Config in every account + aggregator + 3 rules, GuardDuty, Security Hub FSBP, Access Analyzer, SNS/EventBridge, 6 alarms | Deployed; no drift |
+| `terraform/40-network` | 3-tier VPC per workload account, 2 AZs (Sandbox 1), no NAT, gateway endpoints, Flow Logs | Deployed; no drift |
+| `terraform/modules` | `config-baseline` and `network` modules | Deployed via the stacks |
 
-Every stack must pass `terraform fmt` and `terraform validate`. Part 1 has a verified plan.
+Every stack passes `terraform fmt -check` and `terraform validate`, and every stack was applied live on 2 December 2026.
 
 ### B. Documentation
 
@@ -93,7 +93,7 @@ The team must provide these before Parts 2–4 can target their environment.
 | Budget owner and alert email | Cost control | `...` |
 | Change window / approval process | Apply order | `...` |
 
-Until these are known, Parts 2–4 are written as a **reference implementation with variables and placeholders**, not hard-coded to any account.
+Parts 1–4 were deployed live on 2 December 2026 with real values from `terraform.tfvars` (gitignored). The handoff items below are now historical; the deployed environment is the reference for Parts 5+.
 
 ---
 

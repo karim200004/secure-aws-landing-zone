@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>ROWAD — Secure AWS Landing Zone & Multi-Account Governance</title>
+<style>
+  @page { size: 16in 9in; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  :root {
+    /* Premium Color System */
+    --ink: #0b1020;
+    --ink-soft: #1e293b;
+    --ink-muted: #64748b;
+    --ink-faint: #94a3b8;
+    
+    --brand: #0891b2;
+    --brand-light: #06b6d4;
+    --brand-glow: rgba(6,182,212,0.4);
+    --brand-soft: rgba(8,145,178,0.08);
+    
+    --accent: #7c3aed;
+    --accent-light: #a855f7;
+    --accent-soft: rgba(124,58,237,0.08);
+    
+    --success: #14b8a6;
+    --success-glow: rgba(20,184,166,0.35);
+    --success-soft: rgba(20,184,166,0.08);
+    
+    --warn: #f59e0b;
+    --warn-soft: rgba(245,158,11,0.08);
+    
+    --danger: #ef4444;
+    --danger-soft: rgba(239,68,68,0.08);
+    
+    --surface: #ffffff;
+    --surface-elevated: #fafbfc;
+    --surface-sunken: #f1f5f9;
+    
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    
+    --glass: rgba(255,255,255,0.72);
+    --glass-strong: rgba(255,255,255,0.9);
+    --glass-border: rgba(148,163,184,0.18);
+    
+    --shadow-sm: 0 1px 2px rgba(11,16,32,0.04), 0 1px 3px rgba(11,16,32,0.06);
+    --shadow-md: 0 4px 12px rgba(11,16,32,0.06), 0 2px 4px rgba(11,16,32,0.04);
+    --shadow-lg: 0 12px 32px rgba(11,16,32,0.08), 0 4px 8px rgba(11,16,32,0.05);
+    --shadow-xl: 0 20px 48px rgba(11,16,32,0.1), 0 8px 16px rgba(11,16,32,0.06);
+    --shadow-glow: 0 0 40px var(--brand-glow), 0 0 80px var(--brand-glow);
+    
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+    --radius-pill: 999px;
+  }
+
+  @font-face { font-family: 'Sys'; src: local('Inter'), local('Segoe UI Variable'), local('Segoe UI'), local('Arial'); }
+
+  html, body {
+    width: 1536px;
+    height: 864px;
+    background: var(--surface);
+    font-family: 'Sys', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* ===== ROOT SLIDE ===== */
+  .slide {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    background: 
+      radial-gradient(ellipse 60% 50% at 85% -10%, var(--brand-soft) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at -5% 110%, var(--accent-soft) 0%, transparent 55%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(148,163,184,0.03) 0%, transparent 70%),
+      linear-gradient(180deg, var(--surface) 0%, var(--surface-elevated) 100%);
+  }
+
+  .slide::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2394a3b8' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .slide > * { position: relative; z-index: 1; }
+
+  /* ===== LAYOUT GRID ===== */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: 72px 1fr 56px;
+    gap: 24px;
+    padding: 24px 32px;
+    height: 100%;
+    width: 100%;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--glass-strong) 0%, var(--glass) 100%);
+    backdrop-filter: blur(20px);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .depi-block {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 16px;
+    background: linear-gradient(135deg, var(--ink) 0%, var(--ink-soft) 100%);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+  }
+
+  .depi-wordmark {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: #fff;
+  }
+
+  .depi-wordmark::before {
+    content: "";
+    width: 30px;
+    height: 30px;
+    background: linear-gradient(135deg, var(--brand) 0%, var(--accent) 100%);
+    border-radius: 8px;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/%3E%3C/svg%3E") center/contain no-repeat;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/%3E%3C/svg%3E") center/contain no-repeat;
+  }
+
+  .depi-tagline {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: var(--brand-light);
+    opacity: 0.9;
+  }
+
+  .depi-track {
+    font-size: 10px;
+    color: rgba(255,255,255,0.55);
+    font-weight: 400;
+  }
+
+  .title-block {
+    flex: 1;
+    text-align: center;
+    padding: 0 32px;
+  }
+
+  .project-title {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.8px;
+    line-height: 1.15;
+    background: linear-gradient(90deg, var(--ink) 0%, var(--brand) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .project-subtitle {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink-muted);
+    margin-top: 4px;
+    letter-spacing: -0.1px;
+  }
+
+  .completion-ring {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 20px;
+    background: linear-gradient(135deg, var(--success) 0%, #0d9488 100%);
+    border-radius: var(--radius-pill);
+    box-shadow: 
+      var(--shadow-lg),
+      0 0 0 1px rgba(20,184,166,0.2),
+      inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+
+  .ring-svg {
+    width: 44px;
+    height: 44px;
+    transform: rotate(-90deg);
+  }
+
+  .ring-bg {
+    fill: none;
+    stroke: rgba(255,255,255,0.25);
+    stroke-width: 4;
+  }
+
+  .ring-progress {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 138.23;
+    stroke-dashoffset: 0;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15));
+  }
+
+  .completion-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .completion-pct {
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .completion-label {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.85);
+  }
+
+  /* ===== MAIN CONTENT AREAS ===== */
+  
+  /* LEFT: EXECUTIVE SUMMARY */
+  .left-col {
+    grid-column: 1 / 4;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* CENTER: ROADMAP + ARCHITECTURE */
+  .center-col {
+    grid-column: 4 / 10;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* RIGHT: TECH + OUTCOMES */
+  .right-col {
+    grid-column: 10 / -1;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ===== PREMIUM CARD SYSTEM ===== */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    transition: box-shadow 0.3s, transform 0.3s, border-color 0.3s;
+  }
+
+  .panel:hover {
+    box-shadow: var(--shadow-xl);
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--surface-elevated) 0%, var(--surface) 100%);
+  }
+
+  .panel-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .icon-brand { background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); color: var(--brand); }
+  .icon-accent { background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%); color: var(--accent); }
+  .icon-success { background: linear-gradient(135deg, #ccfbf1 0%, #99f6e4 100%); color: var(--success); }
+  .icon-warn { background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); color: var(--warn); }
+  .icon-info { background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%); color: var(--brand-light); }
+
+  .panel-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.2px;
+  }
+
+  .panel-body {
+    padding: 16px 20px 20px;
+  }
+
+  /* ===== KPI GRID ===== */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .kpi {
+    padding: 16px;
+    background: var(--surface-sunken);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    text-align: center;
+    transition: all 0.2s;
+  }
+
+  .kpi:hover {
+    background: var(--surface);
+    border-color: var(--brand);
+    box-shadow: var(--shadow-md);
+  }
+
+  .kpi-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--ink) 0%, var(--brand) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .kpi-label {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    margin-top: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .kpi.accent .kpi-value { background: linear-gradient(135deg, var(--brand) 0%, var(--accent) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .kpi.success .kpi-value { background: linear-gradient(135deg, var(--success) 0%, #0d9488 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+  /* ===== BULLET LIST PREMIUM ===== */
+  .bullet-premium {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .bullet-premium-item {
+    display: flex;
+    gap: 12px;
+    padding: 10px 12px;
+    background: var(--surface-sunken);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    transition: all 0.2s;
+  }
+
+  .bullet-premium-item:hover {
+    background: var(--surface);
+    border-color: var(--brand);
+    transform: translateX(-4px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .bullet-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-top: 7px;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+
+  .bullet-dot.brand { background: var(--brand); box-shadow: 0 0 0 2px var(--surface), 0 0 12px var(--brand-glow); }
+  .bullet-dot.accent { background: var(--accent); box-shadow: 0 0 0 2px var(--surface), 0 0 12px rgba(124,58,237,0.4); }
+  .bullet-dot.success { background: var(--success); box-shadow: 0 0 0 2px var(--surface), 0 0 12px var(--success-glow); }
+  .bullet-dot.warn { background: var(--warn); box-shadow: 0 0 0 2px var(--surface), 0 0 12px rgba(245,158,11,0.4); }
+
+  .bullet-text {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+
+  .bullet-text strong { color: var(--ink); font-weight: 700; }
+
+  /* ===== ROADMAP TIMELINE ===== */
+  .roadmap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-right: 8px;
+  }
+
+  .phase {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 16px;
+    align-items: start;
+    opacity: 0;
+    animation: phaseIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .phase:nth-child(1) { animation-delay: 0.05s; }
+  .phase:nth-child(2) { animation-delay: 0.15s; }
+  .phase:nth-child(3) { animation-delay: 0.25s; }
+  .phase:nth-child(4) { animation-delay: 0.35s; }
+  .phase:nth-child(5) { animation-delay: 0.45s; }
+
+  @keyframes phaseIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .phase-marker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .phase-marker::after {
+    content: "";
+    position: absolute;
+    top: 52px;
+    bottom: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 3px;
+    background: linear-gradient(180deg, var(--brand) 0%, var(--brand) 50%, var(--border) 100%);
+    border-radius: 2px;
+  }
+
+  .phase:last-child .phase-marker::after { display: none; }
+
+  .phase-circle {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 3px solid var(--brand);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--brand);
+    box-shadow: 
+      var(--shadow-md),
+      0 0 0 4px var(--surface),
+      0 0 24px var(--brand-glow);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+  }
+
+  .phase-circle::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--brand-soft) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .phase:hover .phase-circle {
+    background: linear-gradient(135deg, var(--brand) 0%, var(--accent) 100%);
+    border-color: transparent;
+    color: #fff;
+    transform: scale(1.12);
+    box-shadow: 
+      var(--shadow-lg),
+      0 0 0 4px var(--surface),
+      0 0 32px var(--brand-glow);
+  }
+
+  .phase:hover .phase-circle::before { opacity: 1; }
+
+  .phase-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    min-height: 72px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s;
+  }
+
+  .phase-card:hover {
+    border-color: var(--brand);
+    box-shadow: var(--shadow-md);
+  }
+
+  .phase-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .phase-num {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--brand);
+    background: var(--brand-soft);
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    letter-spacing: 0.5px;
+  }
+
+  .phase-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.2px;
+  }
+
+  .phase-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .tag-pill {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--surface-sunken);
+    color: var(--ink-soft);
+    transition: all 0.2s;
+    cursor: default;
+  }
+
+  .tag-pill:hover {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px var(--brand-glow);
+  }
+
+  .tag-pill.brand { background: var(--brand-soft); color: var(--brand); border-color: rgba(8,145,178,0.2); }
+  .tag-pill.accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(124,58,237,0.2); }
+  .tag-pill.info { background: rgba(6,182,212,0.08); color: var(--brand-light); border-color: rgba(6,182,212,0.15); }
+  .tag-pill.warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(245,158,11,0.2); }
+  .tag-pill.success { background: var(--success-soft); color: var(--success); border-color: rgba(20,184,166,0.2); }
+
+  /* ===== ARCHITECTURE FLOW ===== */
+  .arch-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .arch-layer {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 14px;
+    align-items: center;
+    padding: 12px 16px;
+    background: linear-gradient(90deg, var(--surface-sunken) 0%, var(--surface) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: default;
+  }
+
+  .arch-layer:hover {
+    background: linear-gradient(90deg, var(--brand-soft) 0%, var(--accent-soft) 100%);
+    border-color: var(--brand);
+    transform: translateX(4px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .arch-layer:hover .arch-ico { background: var(--brand); color: #fff; box-shadow: 0 0 20px var(--brand-glow); }
+  .arch-layer:hover .arch-title { color: var(--brand); }
+  .arch-layer:hover .arch-desc { color: var(--ink-muted); }
+
+  .arch-ico {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s;
+  }
+
+  .arch-info { min-width: 0; }
+
+  .arch-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.1px;
+  }
+
+  .arch-desc {
+    font-size: 10.5px;
+    font-weight: 400;
+    color: var(--ink-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .arch-connector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 16px;
+    color: var(--brand);
+    opacity: 0.4;
+    font-size: 18px;
+  }
+
+  /* ===== TECH STACK BADGES ===== */
+  .tech-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .tech-chip {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: default;
+  }
+
+  .tech-chip:hover {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .tech-chip::before {
+    content: "";
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    flex-shrink: 0;
+    transition: all 0.25s;
+  }
+
+  .tech-chip.aws::before { content: "☁"; background: #ff9900; color: #fff; }
+  .tech-chip.iac::before { content: "⚙"; background: #7b42bc; color: #fff; }
+  .tech-chip.sec::before { content: "🛡"; background: var(--success); color: #fff; }
+  .tech-chip.net::before { content: "🌐"; background: var(--accent); color: #fff; }
+  .tech-chip.mon::before { content: "📊"; background: var(--warn); color: #fff; }
+  .tech-chip.id::before { content: "👤"; background: var(--brand-light); color: #fff; }
+
+  .tech-chip:hover::before { transform: rotate(8deg) scale(1.1); }
+
+  /* ===== OUTCOMES ===== */
+  .outcome-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .outcome {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: default;
+  }
+
+  .outcome:hover {
+    background: linear-gradient(135deg, var(--success) 0%, #0d9488 100%);
+    border-color: var(--success);
+    color: #fff;
+    transform: translateX(-6px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .outcome:hover .outcome-check { background: #fff; color: var(--success); }
+
+  .outcome-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--success-soft);
+    color: var(--success);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+    transition: all 0.25s;
+    box-shadow: inset 0 0 0 1px rgba(20,184,166,0.2);
+  }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 8px;
+    border-top: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--glass-strong) 0%, var(--glass) 100%);
+    backdrop-filter: blur(20px);
+    border-radius: var(--radius-lg);
+    font-size: 10px;
+    color: var(--ink-faint);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 20px;
+  }
+
+  .footer-link {
+    color: var(--brand);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 10px;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    transition: all 0.2s;
+  }
+
+  .footer-link:hover {
+    color: var(--accent);
+    background: var(--brand-soft);
+  }
+
+  /* ===== RTL SUPPORT ===== */
+  [dir="rtl"] .phase { direction: rtl; }
+  [dir="rtl"] .phase-marker::after { right: 50%; left: auto; }
+  [dir="rtl"] .arch-layer { direction: rtl; }
+  [dir="rtl"] .bullet-premium-item { direction: rtl; }
+  [dir="rtl"] .outcome { direction: rtl; }
+  [dir="rtl"] .tech-chip { direction: rtl; }
+  [dir="rtl"] .kpi-grid { direction: rtl; }
+
+  /* ===== PRINT ===== */
+  @media print {
+    .slide { transform: scale(0.7); transform-origin: top left; width: 1536px; height: 864px; }
+    .panel:hover, .phase:hover .phase-circle, .arch-layer:hover, .tech-chip:hover, .outcome:hover, .kpi:hover, .bullet-premium-item:hover { transform: none; box-shadow: var(--shadow-sm); }
+  }
+
+</style>
+</head>
+<body>
+
+<div class="slide">
+
+  <!-- SUBTLE BACKGROUND ACCENTS -->
+  <div style="position:absolute; top:80px; right:40px; width:300px; height:300px; background:radial-gradient(circle, var(--brand-glow) 0%, transparent 70%); border-radius:50%; filter:blur(60px); opacity:0.3; pointer-events:none;"></div>
+  <div style="position:absolute; bottom:60px; left:40px; width:250px; height:250px; background:radial-gradient(circle, rgba(124,58,237,0.25) 0%, transparent 70%); border-radius:50%; filter:blur(60px); opacity:0.3; pointer-events:none;"></div>
+
+  <div class="grid">
+
+    <!-- ===== HEADER ===== -->
+    <header class="header">
+      <div class="depi-block">
+        <div class="depi-wordmark">DEPI</div>
+        <span class="depi-tagline">Digital Egypt Pioneers Initiative</span>
+        <span class="depi-track">Track: AWS Security Cloud Computing</span>
+      </div>
+
+      <div class="title-block">
+        <h1 class="project-title">ROWAD — Secure AWS Landing Zone &amp; Multi-Account Governance</h1>
+        <p class="project-subtitle">Parts 1–4 Complete · Infrastructure-as-Code · Zero-Drift · Production-Ready</p>
+      </div>
+
+      <div class="completion-ring">
+        <svg class="ring-svg" viewBox="0 0 44 44">
+          <circle class="ring-bg" cx="22" cy="22" r="20"/>
+          <circle class="ring-progress" cx="22" cy="22" r="20"/>
+        </svg>
+        <div class="completion-text">
+          <span class="completion-pct">100%</span>
+          <span class="completion-label">In Scope</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+
+    <!-- LEFT COLUMN -->
+    <aside class="left-col">
+
+      <!-- EXECUTIVE OVERVIEW -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-icon icon-brand">📊</div>
+          <h2 class="panel-title">Executive Overview</h2>
+        </div>
+        <div class="panel-body">
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-value">7</div>
+              <div class="kpi-label">AWS Accounts</div>
+            </div>
+            <div class="kpi accent">
+              <div class="kpi-value">4</div>
+              <div class="kpi-label">Organizational Units</div>
+            </div>
+            <div class="kpi accent">
+              <div class="kpi-value">24</div>
+              <div class="kpi-label">SSO Assignments</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-value">3</div>
+              <div class="kpi-label">VPCs / 15 Subnets</div>
+            </div>
+            <div class="kpi success">
+              <div class="kpi-value">$0.00</div>
+              <div class="kpi-label">Current Spend</div>
+            </div>
+            <div class="kpi success">
+              <div class="kpi-value">0</div>
+              <div class="kpi-label">IAM Users</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-value">5</div>
+              <div class="kpi-label">Terraform Stacks</div>
+            </div>
+            <div class="kpi accent">
+              <div class="kpi-value">0</div>
+              <div class="kpi-label">Drift Detected</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BUSINESS PROBLEM -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-icon icon-warn">⚠</div>
+          <h2 class="panel-title">Business Problem</h2>
+        </div>
+        <div class="panel-body">
+          <div class="bullet-premium">
+            <div class="bullet-premium-item">
+              <div class="bullet-dot warn"></div>
+              <span class="bullet-text"><strong>No centralized governance</strong> across AWS accounts</span>
+            </div>
+            <div class="bullet-premium-item">
+              <div class="bullet-dot warn"></div>
+              <span class="bullet-text"><strong>Manual, inconsistent</strong> security configurations</span>
+            </div>
+            <div class="bullet-premium-item">
+              <div class="bullet-dot warn"></div>
+              <span class="bullet-text"><strong>No audit trail</strong> — missing centralized logging</span>
+            </div>
+            <div class="bullet-premium-item">
+              <div class="bullet-dot warn"></div>
+              <span class="bullet-text"><strong>Fragmented identity</strong> — IAM users instead of SSO</span>
+            </div>
+            <div class="bullet-premium-item">
+              <div class="bullet-dot warn"></div>
+              <span class="bullet-text"><strong>Zero cost visibility</strong> — no budgets or alerts</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SOLUTION -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-icon icon-success">✓</div>
+          <h2 class="panel-title">Proposed Solution</h2>
+        </div>
+        <div class="panel-body">
+          <div class="bullet-premium">
+            <div class="bullet-premium-item">
+              <div class="bullet-dot success"></div>
+              <span class="bullet-text"><strong>Multi-account Org</strong> — 4 OUs, 7 accounts, All Features</span>
+            </div>
+            <div class="bullet-premium-item">
+              <div class="bullet-dot success"></div>
+              <span class="bullet-text"><strong>Identity Center</strong> — 5 permission sets, 24 assignments, zero IAM users</span>
+            </div>
+            <div class="bullet-premium-item">
+              <div class="bullet-dot success"></div>
+              <span class="bullet-text"><strong>Network baseline</strong> — 3 VPCs, 15 subnets, 9 SGs, zero NAT/EC2</span>
+            </div>
+            <div class="bullet-premium-item">
+              <div class="bullet-dot success"></div>
+              <span class="bullet-text"><strong>Central logging</strong> — CloudTrail org trail + S3 (KMS) + Config</span>
+            </div>
+            <div class="bullet-premium-item">
+              <div class="bullet-dot success"></div>
+              <span class="bullet-text"><strong>Security monitoring</strong> — Config, GuardDuty, Hub FSBP, Analyzer, 6 CW alarms</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- CENTER COLUMN -->
+    <section class="center-col">
+
+      <!-- ROADMAP TIMELINE -->
+      <section class="panel" style="flex: 1; min-height: 380px; display:flex; flex-direction:column;">
+        <div class="panel-header">
+          <div class="panel-icon icon-brand">🗺</div>
+          <h2 class="panel-title">Delivery Roadmap — Parts 1→4</h2>
+        </div>
+        <div class="panel-body" style="flex:1; overflow:hidden; display:flex; flex-direction:column;">
+          <div class="roadmap">
+
+            <div class="phase">
+              <div class="phase-marker">
+                <div class="phase-circle">1</div>
+              </div>
+              <div class="phase-card">
+                <div class="phase-head">
+                  <span class="phase-num">PART 1</span>
+                  <span class="phase-name">Organizations &amp; Governance</span>
+                </div>
+                <div class="phase-tags">
+                  <span class="tag-pill brand">Org Import</span>
+                  <span class="tag-pill brand">4 OUs</span>
+                  <span class="tag-pill brand">6 Accounts</span>
+                  <span class="tag-pill brand">Password Policy</span>
+                  <span class="tag-pill brand">Root MFA Gate</span>
+                  <span class="tag-pill brand">Budget $1</span>
+                  <span class="tag-pill brand">Service Principals</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="phase">
+              <div class="phase-marker">
+                <div class="phase-circle">2</div>
+              </div>
+              <div class="phase-card">
+                <div class="phase-head">
+                  <span class="phase-num">PART 2</span>
+                  <span class="phase-name">IAM Identity Center</span>
+                </div>
+                <div class="phase-tags">
+                  <span class="tag-pill accent">5 Permission Sets</span>
+                  <span class="tag-pill accent">5 Groups</span>
+                  <span class="tag-pill accent">24 Assignments</span>
+                  <span class="tag-pill accent">Zero IAM Users</span>
+                  <span class="tag-pill accent">Session 4h/8h</span>
+                  <span class="tag-pill accent">MFA Ready</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="phase">
+              <div class="phase-marker">
+                <div class="phase-circle">3</div>
+              </div>
+              <div class="phase-card">
+                <div class="phase-head">
+                  <span class="phase-num">PART 3</span>
+                  <span class="phase-name">VPC Baseline &amp; Network</span>
+                </div>
+                <div class="phase-tags">
+                  <span class="tag-pill info">3 VPCs (Prod/Dev/Sandbox)</span>
+                  <span class="tag-pill info">15 Subnets</span>
+                  <span class="tag-pill info">9 SGs / 3 NACLs</span>
+                  <span class="tag-pill info">S3/DDB Endpoints</span>
+                  <span class="tag-pill info">3 Flow Logs</span>
+                  <span class="tag-pill info">Zero NAT / $0 Cost</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="phase">
+              <div class="phase-marker">
+                <div class="phase-circle">4</div>
+              </div>
+              <div class="phase-card">
+                <div class="phase-head">
+                  <span class="phase-num">PART 4a</span>
+                  <span class="phase-name">Centralized Logging</span>
+                </div>
+                <div class="phase-tags">
+                  <span class="tag-pill warn">CloudTrail Org Trail</span>
+                  <span class="tag-pill warn">S3 Log Archive (KMS)</span>
+                  <span class="tag-pill warn">2,142 Objects</span>
+                  <span class="tag-pill warn">Lifecycle Policy</span>
+                  <span class="tag-pill warn">CW Logs Copy</span>
+                  <span class="tag-pill warn">Validation Enabled</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="phase">
+              <div class="phase-marker">
+                <div class="phase-circle">5</div>
+              </div>
+              <div class="phase-card">
+                <div class="phase-head">
+                  <span class="phase-num">PART 4b</span>
+                  <span class="phase-name">Security &amp; Monitoring</span>
+                </div>
+                <div class="phase-tags">
+                  <span class="tag-pill success">Config (7 Recorders + Aggregator)</span>
+                  <span class="tag-pill success">3 Org Rules</span>
+                  <span class="tag-pill success">GuardDuty ENABLED</span>
+                  <span class="tag-pill success">Security Hub FSBP READY</span>
+                  <span class="tag-pill success">Access Analyzer ACTIVE</span>
+                  <span class="tag-pill success">6 CW Alarms + SNS</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ARCHITECTURE -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-icon icon-info">🏗</div>
+          <h2 class="panel-title">System Architecture</h2>
+        </div>
+        <div class="panel-body" style="padding-top: 14px; padding-bottom: 14px;">
+          <div class="arch-flow">
+
+            <div class="arch-layer">
+              <div class="arch-ico">👥</div>
+              <div class="arch-info">
+                <div class="arch-title">Human Users</div>
+                <div class="arch-desc">Cloud-Admins · Security-Team · Developers · Auditors · Finance</div>
+              </div>
+            </div>
+            <div class="arch-connector">⬇</div>
+
+            <div class="arch-layer">
+              <div class="arch-ico">🔐</div>
+              <div class="arch-info">
+                <div class="arch-title">IAM Identity Center</div>
+                <div class="arch-desc">SSO Portal · 5 Permission Sets · 24 Assignments · MFA Ready</div>
+              </div>
+            </div>
+            <div class="arch-connector">⬇</div>
+
+            <div class="arch-layer">
+              <div class="arch-ico">🏢</div>
+              <div class="arch-info">
+                <div class="arch-title">AWS Organizations (o-2qxrshsc7f)</div>
+                <div class="arch-desc">4 OUs · 7 Accounts · Service Principals · Budget $1 · Root MFA Gate</div>
+              </div>
+            </div>
+            <div class="arch-connector">⬇</div>
+
+            <div class="arch-layer" style="grid-template-columns:44px 1fr 1fr;">
+              <div class="arch-ico">☁</div>
+              <div class="arch-info">
+                <div class="arch-title">Security OU</div>
+                <div class="arch-desc">Log-Archive (Central Bucket, Trail, KMS) · Tooling (Delegated Admin: GD, Hub, Config, Analyzer)</div>
+              </div>
+              <div class="arch-info">
+                <div class="arch-title">Workloads OU</div>
+                <div class="arch-desc">Prod VPC 10.10/16 · Dev VPC 10.20/16 · Sandbox VPC 10.30/16 · Infra Shared Services</div>
+              </div>
+            </div>
+            <div class="arch-connector">⬇</div>
+
+            <div class="arch-layer">
+              <div class="arch-ico">📊</div>
+              <div class="arch-info">
+                <div class="arch-title">Centralized Security &amp; Monitoring</div>
+                <div class="arch-desc">Config Aggregator (7 accounts) · GuardDuty · Security Hub FSBP · Access Analyzer · 6 CloudWatch Alarms → SNS → Email</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </section>
+
+    <!-- RIGHT COLUMN -->
+    <aside class="right-col">
+
+      <!-- TECH STACK -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-icon icon-accent">⚙</div>
+          <h2 class="panel-title">Technology Stack</h2>
+        </div>
+        <div class="panel-body">
+          <div class="tech-grid">
+            <span class="tech-chip aws">AWS Organizations</span>
+            <span class="tech-chip aws">IAM Identity Center</span>
+            <span class="tech-chip aws">VPC / Subnets / SGs</span>
+            <span class="tech-chip aws">CloudTrail / CloudWatch</span>
+            <span class="tech-chip aws">S3 / KMS</span>
+            <span class="tech-chip aws">Config / GuardDuty</span>
+            <span class="tech-chip aws">Security Hub / Analyzer</span>
+            <span class="tech-chip aws">SNS / EventBridge</span>
+            <span class="tech-chip iac">Terraform (5 Stacks)</span>
+            <span class="tech-chip iac">Network Modules</span>
+            <span class="tech-chip sec">FSBP v1.0.0</span>
+            <span class="tech-chip sec">CIS (Pending)</span>
+            <span class="tech-chip net">Gateway Endpoints</span>
+            <span class="tech-chip net">Flow Logs (Parquet)</span>
+            <span class="tech-chip mon">Metric Filters / Alarms</span>
+            <span class="tech-chip id">Zero IAM Users</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TARGET USERS -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-icon icon-brand">👥</div>
+          <h2 class="panel-title">Target Users</h2>
+        </div>
+        <div class="panel-body">
+          <div class="bullet-premium">
+            <div class="bullet-premium-item">
+              <div class="bullet-dot brand"></div>
+              <span class="bullet-text"><strong>Cloud-Admins</strong> — LZ-Admin (4h)</span>
+            </div>
+            <div class="bullet-premium-item">
+              <div class="bullet-dot accent"></div>
+              <span class="bullet-text"><strong>Security-Team</strong> — LZ-SecurityAudit (8h)</span>
+            </div>
+            <div class="bullet-premium-item">
+              <div class="bullet-dot info"></div>
+              <span class="bullet-text"><strong>Developers</strong> — LZ-Developer (8h, Dev/Sandbox)</span>
+            </div>
+            <div class="bullet-premium-item">
+              <div class="bullet-dot warn"></div>
+              <span class="bullet-text"><strong>Auditors</strong> — LZ-Auditor (8h, Read-only)</span>
+            </div>
+            <div class="bullet-premium-item">
+              <div class="bullet-dot success"></div>
+              <span class="bullet-text"><strong>Finance</strong> — LZ-Finance (8h, Mgmt only)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- OUTCOMES -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-icon icon-success">🎯</div>
+          <h2 class="panel-title">Project Outcomes</h2>
+        </div>
+        <div class="panel-body">
+          <div class="outcome-list">
+            <div class="outcome"><span class="outcome-check">✓</span>Terraform IaC (5 stacks + modules)</div>
+            <div class="outcome"><span class="outcome-check">✓</span>7-Account Landing Zone (ROWAD naming)</div>
+            <div class="outcome"><span class="outcome-check">✓</span>IAM Identity Center (24 assignments)</div>
+            <div class="outcome"><span class="outcome-check">✓</span>3 VPCs / 15 Subnets / 9 SGs</div>
+            <div class="outcome"><span class="outcome-check">✓</span>Centralized Logging (Trail + S3 + KMS)</div>
+            <div class="outcome"><span class="outcome-check">✓</span>Security Monitoring (Config, GD, Hub, Analyzer)</div>
+            <div class="outcome"><span class="outcome-check">✓</span>6 CloudWatch Alarms + SNS Alerts</div>
+            <div class="outcome"><span class="outcome-check">✓</span>Documentation (Architecture, Policies, Runbooks)</div>
+            <div class="outcome"><span class="outcome-check">✓</span>Test Evidence (4 Parts, CLI transcripts)</div>
+            <div class="outcome"><span class="outcome-check">✓</span>Zero-Drift, Zero IAM Users, $0.00 Spend</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FUTURE -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-icon icon-accent">🚀</div>
+          <h2 class="panel-title">Future Enhancements (Out of Scope)</h2>
+        </div>
+        <div class="panel-body">
+          <div class="bullet-premium">
+            <div class="bullet-premium-item">
+              <div class="bullet-dot accent"></div>
+              <span class="bullet-text"><strong>Part 5:</strong> SCPs, Tag Policies, Permission Boundaries</span>
+            </div>
+            <div class="bullet-premium-item">
+              <div class="bullet-dot accent"></div>
+              <span class="bullet-text"><strong>Part 6:</strong> Compliance Dashboard (Hub + Config)</span>
+            </div>
+            <div class="bullet-premium-item">
+              <div class="bullet-dot accent"></div>
+              <span class="bullet-text"><strong>Part 7:</strong> CloudWatch Dashboard (Ops visibility)</span>
+            </div>
+            <div class="bullet-premium-item">
+              <div class="bullet-dot success"></div>
+              <span class="bullet-text"><strong>Post-Delivery:</strong> Disable Config/GD/Hub for zero-cost</span>
+            </div>
+            <div class="bullet-premium-item">
+              <div class="bullet-dot brand"></div>
+              <span class="bullet-text"><strong>CI/CD:</strong> GitHub Actions + OIDC (no long-lived keys)</span>
+            </div>
+          </div>
+        </div      </section>
+
+    </aside>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <span>DEPI AWS Security Cloud Computing · ROWAD Project · 7 Dec 2026</span>
+      <div class="footer-links">
+        <a href="#" class="footer-link">Detailed Report (PDF)</a>
+        <a href="#" class="footer-link">Presentation (PDF)</a>
+        <a href="#" class="footer-link">Terraform Code</a>
+        <a href="#" class="footer-link">Test Evidence</a>
+      </div>
+    </footer>
+
+  </div>
+
+</div>
+
+<script>
+  // Animate ring on load
+  const ring = document.querySelector('.ring-progress');
+  if (ring) {
+    const circumference = 2 * Math.PI * 20;
+    ring.style.strokeDasharray = circumference;
+    ring.style.strokeDashoffset = circumference;
+    setTimeout(() => {
+      ring.style.transition = 'stroke-dashoffset 1.2s cubic-bezier(0.16, 1, 0.3, 1)';
+      ring.style.strokeDashoffset = 0;
+    }, 300);
+  }
+
+  // Stagger phase card entrance
+  document.querySelectorAll('.phase').forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateX(-30px)';
+    setTimeout(() => {
+      el.style.transition = 'opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)';
+      el.style.opacity = '1';
+      el.style.transform = 'translateX(0)';
+    }, 100 + i * 120);
+  });
+</script>
+
+</body>
+</html>

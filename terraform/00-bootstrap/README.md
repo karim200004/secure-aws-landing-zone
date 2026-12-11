@@ -11,12 +11,12 @@ This stack creates the organization, four OUs, six member accounts, and the orga
 | OU | `Infrastructure` | Shared Services |
 | OU | `Workloads` | Production + Development |
 | OU | `Sandbox` | Sandbox |
-| Account | `lz-security-log-archive` | Root email from `terraform.tfvars` |
-| Account | `lz-security-tooling` | Root email from `terraform.tfvars` |
-| Account | `lz-infra-shared-services` | Root email from `terraform.tfvars` |
-| Account | `lz-workloads-prod` | Root email from `terraform.tfvars` |
-| Account | `lz-workloads-dev` | Root email from `terraform.tfvars` |
-| Account | `lz-sandbox` | Root email from `terraform.tfvars` |
+| Account | `ROWAD-Security-Log-Archive` | Root email from `terraform.tfvars` |
+| Account | `ROWAD-Security-Tooling` | Root email from `terraform.tfvars` |
+| Account | `ROWAD-Infra-Shared-Services` | Root email from `terraform.tfvars` |
+| Account | `ROWAD-Workloads-Prod` | Root email from `terraform.tfvars` |
+| Account | `ROWAD-Workloads-Dev` | Root email from `terraform.tfvars` |
+| Account | `ROWAD-Sandbox` | Root email from `terraform.tfvars` |
 | Budget | `lz-org-monthly` | 50/80/100% actual + 100% forecasted |
 | Password policy | — | 14+ chars, complexity, 24-password reuse prevention |
 

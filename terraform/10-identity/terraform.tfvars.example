@@ -1,0 +1,21 @@
+# Copy this file to terraform.tfvars and replace the placeholders.
+# terraform.tfvars is gitignored because it contains account IDs.
+
+aws_region = "us-east-1"
+
+# Get these from the management account:
+#   aws sso-admin list-instances --query "Instances[0].InstanceArn"
+#   aws sso-admin list-instances --query "Instances[0].IdentityStoreId"
+instance_arn     = "arn:aws:sso:::instance/ssoins-0000000000000000"
+identity_store_id = "d-0000000000"
+
+# Populate from terraform/00-bootstrap outputs.
+account_ids = {
+  management       = "000000000000"
+  log_archive      = "000000000000"
+  security_tooling = "000000000000"
+  shared_services  = "000000000000"
+  production       = "000000000000"
+  development      = "000000000000"
+  sandbox          = "000000000000"
+}

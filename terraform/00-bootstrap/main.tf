@@ -45,42 +45,42 @@ locals {
   # Account inventory. The `ou` value is a key into local.ou_ids.
   accounts = {
     log_archive = {
-      name        = "lz-security-log-archive"
+      name        = "ROWAD-Security-Log-Archive"
       email       = var.account_emails.log_archive
       ou          = "security"
       environment = "security"
       data_class  = "confidential"
     }
     security_tooling = {
-      name        = "lz-security-tooling"
+      name        = "ROWAD-Security-Tooling"
       email       = var.account_emails.security_tooling
       ou          = "security"
       environment = "security"
       data_class  = "confidential"
     }
     shared_services = {
-      name        = "lz-infra-shared-services"
+      name        = "ROWAD-Infra-Shared-Services"
       email       = var.account_emails.shared_services
       ou          = "infrastructure"
       environment = "shared"
       data_class  = "internal"
     }
     production = {
-      name        = "lz-workloads-prod"
+      name        = "ROWAD-Workloads-Prod"
       email       = var.account_emails.production
       ou          = "workloads"
       environment = "prod"
       data_class  = "confidential"
     }
     development = {
-      name        = "lz-workloads-dev"
+      name        = "ROWAD-Workloads-Dev"
       email       = var.account_emails.development
       ou          = "workloads"
       environment = "dev"
       data_class  = "internal"
     }
     sandbox = {
-      name        = "lz-sandbox"
+      name        = "ROWAD-Sandbox"
       email       = var.account_emails.sandbox
       ou          = "sandbox"
       environment = "sandbox"
@@ -106,8 +106,13 @@ resource "aws_organizations_organization" "this" {
   # integration; it does not deploy the services.
   aws_service_access_principals = [
     "access-analyzer.amazonaws.com",
+    # Required for aws_organizations_account to rename accounts in place.
+    "account.amazonaws.com",
     "cloudtrail.amazonaws.com",
     "config.amazonaws.com",
+    # Added automatically when Config is delegated to an administrator account;
+    # declared here so Terraform does not try to remove it.
+    "config-multiaccountsetup.amazonaws.com",
     "guardduty.amazonaws.com",
     "securityhub.amazonaws.com",
     "sso.amazonaws.com",

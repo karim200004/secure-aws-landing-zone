@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>ROWAD — Secure AWS Landing Zone &amp; Multi-Account Governance</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    color: #1f2937;
+    font-size: 10.5pt;
+    line-height: 1.75;
+    margin: 0;
+  }
+  h1, h2, h3 { color: #0f2a4a; margin: 0 0 8px; line-height: 1.35; }
+  h2 {
+    font-size: 15pt;
+    border-bottom: 2px solid #0e7490;
+    padding-bottom: 4px;
+    margin-top: 22px;
+  }
+  h3 { font-size: 11.5pt; color: #0e7490; margin-top: 14px; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0; padding-right: 22px; }
+  li { margin: 3px 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 14px;
+    font-size: 9.5pt;
+    page-break-inside: avoid;
+  }
+  th, td {
+    border: 1px solid #d1d5db;
+    padding: 5px 7px;
+    text-align: right;
+    vertical-align: top;
+  }
+  th { background: #0f2a4a; color: #fff; font-weight: 600; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #eef2f7;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 9pt;
+    direction: ltr;
+    unicode-bidi: embed;
+  }
+  .muted { color: #6b7280; }
+  .small { font-size: 9pt; }
+  .badge {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-size: 8.5pt;
+    font-weight: 600;
+    color: #fff;
+  }
+  .pass { background: #15803d; }
+  .open { background: #b45309; }
+  .partial { background: #1d4ed8; }
+  .blocked { background: #b91c1c; }
+  .na { background: #6b7280; }
+
+  /* Cover */
+  .cover {
+    height: 255mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    page-break-after: always;
+    text-align: center;
+  }
+  .cover .band {
+    background: linear-gradient(135deg, #0f2a4a 0%, #0e7490 100%);
+    color: #fff;
+    padding: 34px 24px;
+    border-radius: 10px;
+    margin-bottom: 26px;
+  }
+  .cover h1 { color: #fff; font-size: 26pt; margin: 0 0 8px; }
+  .cover .sub { font-size: 13pt; opacity: .95; }
+  .cover .meta {
+    width: 78%;
+    margin: 0 auto;
+    font-size: 10pt;
+  }
+  .cover .meta td { border: none; border-bottom: 1px solid #e5e7eb; background: none !important; }
+  .cover .meta td:first-child { color: #6b7280; width: 38%; }
+  .kpis { display: flex; gap: 10px; margin: 12px 0 6px; }
+  .kpi {
+    flex: 1;
+    border: 1px solid #d1d5db;
+    border-top: 4px solid #0e7490;
+    border-radius: 6px;
+    padding: 10px;
+    text-align: center;
+    background: #fff;
+  }
+  .kpi .n { font-size: 18pt; font-weight: 700; color: #0f2a4a; }
+  .kpi .l { font-size: 8.5pt; color: #6b7280; }
+
+  .callout {
+    border-right: 4px solid #0e7490;
+    background: #f0f9ff;
+    padding: 8px 12px;
+    margin: 10px 0;
+    border-radius: 4px;
+    page-break-inside: avoid;
+  }
+  .warn { border-right-color: #b45309; background: #fffbeb; }
+  .danger { border-right-color: #b91c1c; background: #fef2f2; }
+
+  .diagram { text-align: center; margin: 10px 0 16px; page-break-inside: avoid; }
+  .diagram svg { max-width: 100%; }
+
+  .toc td { border: none; background: none !important; padding: 3px 0; }
+  .toc td:first-child { color: #0e7490; font-weight: 700; width: 28px; }
+
+  .pagebreak { page-break-before: always; }
+  .avoid { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ================= COVER ================= -->
+<div class="cover">
+  <div class="band">
+    <div class="sub">DEPI — AWS Security Project</div>
+    <h1>ROWAD</h1>
+    <div class="sub">Secure AWS Landing Zone &amp; Multi-Account Governance</div>
+  </div>
+
+  <table class="meta">
+    <tr><td>النطاق</td><td>Parts 1–4 (Organization &amp; Governance, IAM Identity Center, VPC Baseline, Logging &amp; Monitoring)</td></tr>
+    <tr><td>الحساب</td><td><code>454911205192</code> — hackerlevel0x01 (Management)</td></tr>
+    <tr><td>المنطقة</td><td><code>us-east-1</code></td></tr>
+    <tr><td>الـ Organization</td><td><code>o-2qxrshsc7f</code> — All Features</td></tr>
+    <tr><td>حالة النشر</td><td>Deployed &amp; Verified — 3 December 2026</td></tr>
+    <tr><td>التكلفة الحالية</td><td><strong>$0.00</strong> (Budget: $1)</td></tr>
+  </table>
+
+  <p class="muted small" style="margin-top:26px">هذا التقرير يلخّص ما تم تنفيذه فعليًا على AWS، والمشاكل التي واجهت التنفيذ، والخطوات اليدوية المتبقية قبل التسليم.</p>
+</div>
+
+<!-- ================= TOC ================= -->
+<h2>المحتويات</h2>
+<table class="toc">
+  <tr><td>1</td><td>الملخص التنفيذي</td></tr>
+  <tr><td>2</td><td>بنية الحل والحسابات</td></tr>
+  <tr><td>3</td><td>ما تم تنفيذه بالتفصيل (Parts 1–4)</td></tr>
+  <tr><td>4</td><td>المشاكل التي واجهت التنفيذ وكيف حُلّت</td></tr>
+  <tr><td>5</td><td>نتائج الفحص الحالية</td></tr>
+  <tr><td>6</td><td>التكلفة</td></tr>
+  <tr><td>7</td><td>المطلوب منك — خطوة بخطوة</td></tr>
+  <tr><td>8</td><td>ملفات التسليم</td></tr>
+  <tr><td>9</td><td>ملاحظات المراجعة</td></tr>
+</table>
+
+<!-- ================= 1 ================= -->
+<h2>1. الملخص التنفيذي</h2>
+<div class="kpis">
+  <div class="kpi"><div class="n">7</div><div class="l">AWS Accounts</div></div>
+  <div class="kpi"><div class="n">4</div><div class="l">Organizational Units</div></div>
+  <div class="kpi"><div class="n">24</div><div class="l">SSO Assignments</div></div>
+  <div class="kpi"><div class="n">3</div><div class="l">VPCs / 15 Subnets</div></div>
+  <div class="kpi"><div class="n">$0.00</div><div class="l">التكلفة الحالية</div></div>
+</div>
+
+<ul>
+  <li><strong>Parts 1–4 منشورة فعليًا</strong> على الحساب <code>454911205192</code> في <code>us-east-1</code>.</li>
+  <li>كل الـ Terraform stacks الخمسة: <code>terraform fmt</code> و<code>terraform validate</code> ناجحان، وآخر <code>plan</code> كان <strong>No changes</strong> (صفر drift).</li>
+  <li><strong>Part 5+ غير منفّذ</strong> (SCPs، Tag Policies، Compliance Dashboard) وفقًا لنطاق المشروع.</li>
+  <li>الاسم <strong>ROWAD</strong> مطبّق على أسماء الحسابات والـ VPCs والـ tags.</li>
+  <li><strong>صفر IAM users</strong> الآن؛ الوصول البشري عبر IAM Identity Center فقط.</li>
+  <li>ناقص <strong>3 خطوات يدوية</strong>: تأكيد اشتراك SNS، تفعيل Root MFA للحسابات الستة، وسكرين شوتس التسليم.</li>
+</ul>
+
+<div class="callout warn">
+  <strong>ملاحظة:</strong> الـ Budget $1 هو حد تنبيه وليس سقفًا صارمًا. بعد انتهاء فترات تجربة GuardDuty وSecurity Hub، قواعد Config الثلاث وحدها تكلّف نحو <strong>$6/شهر</strong>. راجع القسم 6 لطريقة التصفير بعد التسليم.
+</div>
+
+<!-- ================= 2 ================= -->
+<h2>2. بنية الحل والحسابات</h2>
+
+<div class="diagram">
+<svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg">
+  <rect x="300" y="6" width="160" height="38" rx="6" fill="#0f2a4a"/>
+  <text x="380" y="30" fill="#fff" font-size="13" text-anchor="middle" font-family="Segoe UI">Root  o-2qxrshsc7f</text>
+
+  <line x1="380" y1="44" x2="380" y2="66" stroke="#94a3b8" stroke-width="2"/>
+  <line x1="110" y1="66" x2="650" y2="66" stroke="#94a3b8" stroke-width="2"/>
+  <line x1="110" y1="66" x2="110" y2="86" stroke="#94a3b8" stroke-width="2"/>
+  <line x1="290" y1="66" x2="290" y2="86" stroke="#94a3b8" stroke-width="2"/>
+  <line x1="470" y1="66" x2="470" y2="86" stroke="#94a3b8" stroke-width="2"/>
+  <line x1="650" y1="66" x2="650" y2="86" stroke="#94a3b8" stroke-width="2"/>
+
+  <rect x="45" y="86" width="130" height="34" rx="5" fill="#0e7490"/>
+  <text x="110" y="108" fill="#fff" font-size="11" text-anchor="middle" font-family="Segoe UI">Security OU</text>
+  <rect x="225" y="86" width="130" height="34" rx="5" fill="#0e7490"/>
+  <text x="290" y="108" fill="#fff" font-size="11" text-anchor="middle" font-family="Segoe UI">Infrastructure OU</text>
+  <rect x="405" y="86" width="130" height="34" rx="5" fill="#0e7490"/>
+  <text x="470" y="108" fill="#fff" font-size="11" text-anchor="middle" font-family="Segoe UI">Workloads OU</text>
+  <rect x="585" y="86" width="130" height="34" rx="5" fill="#0e7490"/>
+  <text x="650" y="108" fill="#fff" font-size="11" text-anchor="middle" font-family="Segoe UI">Sandbox OU</text>
+
+  <line x1="110" y1="120" x2="110" y2="150" stroke="#94a3b8" stroke-width="2"/>
+  <line x1="290" y1="120" x2="290" y2="150" stroke="#94a3b8" stroke-width="2"/>
+  <line x1="470" y1="120" x2="470" y2="150" stroke="#94a3b8" stroke-width="2"/>
+  <line x1="650" y1="120" x2="650" y2="150" stroke="#94a3b8" stroke-width="2"/>
+
+  <rect x="12" y="150" width="196" height="42" rx="5" fill="#e0f2fe" stroke="#0e7490"/>
+  <text x="110" y="167" fill="#0f2a4a" font-size="10" text-anchor="middle" font-family="Segoe UI">ROWAD-Security-Log-Archive</text>
+  <text x="110" y="182" fill="#475569" font-size="9" text-anchor="middle" font-family="Consolas">842843772392</text>
+
+  <rect x="12" y="200" width="196" height="42" rx="5" fill="#e0f2fe" stroke="#0e7490"/>
+  <text x="110" y="217" fill="#0f2a4a" font-size="10" text-anchor="middle" font-family="Segoe UI">ROWAD-Security-Tooling</text>
+  <text x="110" y="232" fill="#475569" font-size="9" text-anchor="middle" font-family="Consolas">590132201685</text>
+
+  <rect x="222" y="150" width="136" height="42" rx="5" fill="#e0f2fe" stroke="#0e7490"/>
+  <text x="290" y="167" fill="#0f2a4a" font-size="10" text-anchor="middle" font-family="Segoe UI">ROWAD-Infra-</text>
+  <text x="290" y="180" fill="#0f2a4a" font-size="10" text-anchor="middle" font-family="Segoe UI">Shared-Services</text>
+  <text x="290" y="193" fill="#475569" font-size="8" text-anchor="middle" font-family="Consolas">298791239976</text>
+
+  <rect x="372" y="150" width="196" height="42" rx="5" fill="#e0f2fe" stroke="#0e7490"/>
+  <text x="470" y="167" fill="#0f2a4a" font-size="10" text-anchor="middle" font-family="Segoe UI">ROWAD-Workloads-Prod</text>
+  <text x="470" y="182" fill="#475569" font-size="9" text-anchor="middle" font-family="Consolas">930088281257</text>
+
+  <rect x="372" y="200" width="196" height="42" rx="5" fill="#e0f2fe" stroke="#0e7490"/>
+  <text x="470" y="217" fill="#0f2a4a" font-size="10" text-anchor="middle" font-family="Segoe UI">ROWAD-Workloads-Dev</text>
+  <text x="470" y="232" fill="#475569" font-size="9" text-anchor="middle" font-family="Consolas">672281861997</text>
+
+  <rect x="585" y="150" width="130" height="42" rx="5" fill="#e0f2fe" stroke="#0e7490"/>
+  <text x="650" y="167" fill="#0f2a4a" font-size="10" text-anchor="middle" font-family="Segoe UI">ROWAD-Sandbox</text>
+  <text x="650" y="182" fill="#475569" font-size="9" text-anchor="middle" font-family="Consolas">406387603361</text>
+
+  <rect x="300" y="272" width="160" height="38" rx="6" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="380" y="290" fill="#0f2a4a" font-size="10" text-anchor="middle" font-family="Segoe UI">Management</text>
+  <text x="380" y="303" fill="#475569" font-size="8" text-anchor="middle" font-family="Consolas">454911205192</text>
+</svg>
+</div>
+
+<h3>الحسابات والـ OUs</h3>
+<table>
+  <tr><th>OU</th><th>الحساب</th><th>Account ID</th></tr>
+  <tr><td>Security</td><td>ROWAD-Security-Log-Archive</td><td><code>842843772392</code></td></tr>
+  <tr><td>Security</td><td>ROWAD-Security-Tooling</td><td><code>590132201685</code></td></tr>
+  <tr><td>Infrastructure</td><td>ROWAD-Infra-Shared-Services</td><td><code>298791239976</code></td></tr>
+  <tr><td>Workloads</td><td>ROWAD-Workloads-Prod</td><td><code>930088281257</code></td></tr>
+  <tr><td>Workloads</td><td>ROWAD-Workloads-Dev</td><td><code>672281861997</code></td></tr>
+  <tr><td>Sandbox</td><td>ROWAD-Sandbox</td><td><code>406387603361</code></td></tr>
+</table>
+<p class="small muted">الـ Management account اسمه لسه <code>hackerlevel0x01</code> لأن AWS لا تسمح بتغيير اسم حساب الـ management من Terraform.</p>
+
+<!-- ================= 3 ================= -->
+<h2 class="pagebreak">3. ما تم تنفيذه بالتفصيل</h2>
+
+<h3>Part 1 — Organizations والحوكمة</h3>
+<ul>
+  <li>Organization واحدة <code>o-2qxrshsc7f</code> بنظام <strong>All Features</strong> (تم عمل import وليس إنشاء).</li>
+  <li><strong>4 OUs:</strong> Security / Infrastructure / Workloads / Sandbox.</li>
+  <li><strong>6 member accounts + management = 7 حسابات ACTIVE.</strong></li>
+  <li><strong>Password policy:</strong> 14 حرفًا، أحرف كبيرة/صغيرة/أرقام/رموز، منع إعادة الاستخدام 24، انتهاء 90 يومًا.</li>
+  <li><strong>Root MFA gate:</strong> مورد <code>terraform_data.root_mfa_gate</code> يمنع الـ apply إذا كان <code>root_mfa_confirmed = false</code>.</li>
+  <li><strong>Budget <code>lz-org-monthly</code>:</strong> $1، تنبيهات ACTUAL عند 50/80/100 + FORECASTED عند 100.</li>
+  <li><strong>Billing:</strong> Cost Explorer يعمل وأرجع $0.00.</li>
+  <li><strong>Service access principals:</strong> access-analyzer، account، cloudtrail، config، config-multiaccountsetup، guardduty، securityhub، sso.</li>
+</ul>
+
+<h3>Part 2 — IAM Identity Center</h3>
+<table>
+  <tr><th>Permission set</th><th>Session</th><th>Policies</th></tr>
+  <tr><td>LZ-Admin</td><td>4h</td><td>AdministratorAccess</td></tr>
+  <tr><td>LZ-SecurityAudit</td><td>8h</td><td>SecurityAudit + ViewOnlyAccess</td></tr>
+  <tr><td>LZ-Developer</td><td>8h</td><td>PowerUserAccess</td></tr>
+  <tr><td>LZ-Auditor</td><td>8h</td><td>ReadOnlyAccess + SecurityAudit</td></tr>
+  <tr><td>LZ-Finance</td><td>8h</td><td>AWSBillingReadOnlyAccess</td></tr>
+</table>
+<p><strong>5 Groups:</strong> Cloud-Admins، Security-Team، Developers، Auditors، Finance.</p>
+<table>
+  <tr><th>Set</th><th>Accounts</th><th>Count</th></tr>
+  <tr><td>LZ-Admin</td><td>كل الـ 7 (Security Tooling عليه 2)</td><td>8</td></tr>
+  <tr><td>LZ-Auditor</td><td>كل الـ 7</td><td>7</td></tr>
+  <tr><td>LZ-SecurityAudit</td><td>6 (كلهم ما عدا Security Tooling)</td><td>6</td></tr>
+  <tr><td>LZ-Developer</td><td>Dev + Sandbox</td><td>2</td></tr>
+  <tr><td>LZ-Finance</td><td>Management فقط</td><td>1</td></tr>
+  <tr><td colspan="2"><strong>الإجمالي</strong></td><td><strong>24</strong></td></tr>
+</table>
+
+<h3>Part 3 — الشبكة</h3>
+<table>
+  <tr><th>VPC</th><th>CIDR</th><th>Subnets</th><th>AZs</th></tr>
+  <tr><td>ROWAD-Production-VPC</td><td><code>10.10.0.0/16</code></td><td>6 (2 public, 2 app, 2 data)</td><td>2</td></tr>
+  <tr><td>ROWAD-Development-VPC</td><td><code>10.20.0.0/16</code></td><td>6 (2 public, 2 app, 2 data)</td><td>2</td></tr>
+  <tr><td>ROWAD-Sandbox-VPC</td><td><code>10.30.0.0/16</code></td><td>3 (1 public, 1 app, 1 data)</td><td>1</td></tr>
+</table>
+<ul>
+  <li><strong>IGW + public route table</strong> بمسار <code>0.0.0.0/0</code>؛ الـ private route tables <strong>بدون</strong> default route.</li>
+  <li><strong>Gateway endpoints:</strong> S3 + DynamoDB على الـ private route tables (مجانًا).</li>
+  <li><strong>3 Security Groups لكل VPC:</strong> Web (80/443 ingress، 8080 egress)، App (8080 ingress، 3306 + 443 egress)، Data (3306 ingress، <strong>0 egress</strong>).</li>
+  <li><strong>3 NACLs:</strong> الـ data NACL بدون أي مسار إنترنت.</li>
+  <li><strong>3 Flow Logs ACTIVE</strong> إلى S3 log archive.</li>
+  <li><strong>0 NAT Gateway و0 EC2</strong> — لا توجد تكلفة شبكة.</li>
+</ul>
+
+<h3>Part 4a — Logging</h3>
+<ul>
+  <li><strong>S3 bucket</strong> مع Versioning + SSE-KMS + Block Public Access + BucketOwnerEnforced + Lifecycle (Standard-IA 90d، Glacier 180d، expire 365d).</li>
+  <li><strong>Bucket policy:</strong> TLS-only، DenyDelete، CloudTrail write، Flow Logs write، Config write.</li>
+  <li><strong>KMS CMK</strong> لتشفير الـ logs.</li>
+  <li><strong>Organization trail <code>lz-org-trail</code>:</strong> multi-region، log-file validation = true، management events، ونسخة إلى CloudWatch Logs <code>/aws/cloudtrail/lz-org-trail</code>.</li>
+  <li><strong>الدليل:</strong> 2,142 object في الـ bucket، منها CloudTrail + CloudTrail-Digest + Config history، وآخر delivery ناجح.</li>
+</ul>
+
+<h3>Part 4b — Security &amp; Monitoring</h3>
+<ul>
+  <li><strong>Config recorder</strong> في كل الـ 7 حسابات (<code>lz-config-recorder</code>).</li>
+  <li><strong>Organization Config aggregator</strong> <code>lz-org-aggregator</code> في Security Tooling، all regions.</li>
+  <li><strong>3 Organization Config rules:</strong> <code>lz-cloudtrail-enabled</code>، <code>lz-root-access-key-check</code>، <code>lz-s3-public-read-prohibited</code>.</li>
+  <li><strong>GuardDuty:</strong> detector ENABLED، publishing كل 6 ساعات، Security Tooling هو delegated admin، auto-enable لكل الأعضاء.</li>
+  <li><strong>Security Hub:</strong> FSBP v1.0.0 حالة <strong>READY</strong>، finding aggregator all regions، auto-enable مقفول.</li>
+  <li><strong>Access Analyzer:</strong> <code>lz-org-analyzer</code> نوع ORGANIZATION وحالته <strong>ACTIVE</strong>.</li>
+  <li><strong>SNS topic <code>lz-security-alerts</code></strong> + email subscription (لسه Pending).</li>
+  <li><strong>EventBridge rule</strong> لتحويل findings HIGH/CRITICAL إلى SNS.</li>
+  <li><strong>6 CloudWatch alarms + 6 metric filters:</strong> root usage، console login without MFA، IAM policy changes، SCP changes، Config changes، unauthorized API calls.</li>
+</ul>
+
+<!-- ================= 4 ================= -->
+<h2 class="pagebreak">4. المشاكل التي واجهت التنفيذ وكيف حُلّت</h2>
+<table>
+  <tr><th>#</th><th>المشكلة</th><th>الحل</th></tr>
+  <tr><td>1</td><td>Root لا يستطيع assume role (<code>Roles may not be assumed by root accounts</code>)</td><td>إنشاء IAM user مؤقت <code>lz-bootstrap-admin</code> + profile <code>lz-deployer</code></td></tr>
+  <tr><td>2</td><td>الـ Organization كانت موجودة بالفعل</td><td><code>terraform import</code> بدل الإنشاء</td></tr>
+  <tr><td>3</td><td>ARN خاطئ لـ <code>ViewOnlyAccess</code></td><td>تصحيحه إلى <code>job-function/ViewOnlyAccess</code></td></tr>
+  <tr><td>4</td><td>FSBP subscription عمل timeout</td><td>taint ثم re-apply — وصلت <strong>READY</strong></td></tr>
+  <tr><td>5</td><td>Config delegated admin جعل الـ 3 org rules تختفي</td><td>إعادة إنشائها من <strong>management account</strong> (الوحيد المسموح له)</td></tr>
+  <tr><td>6</td><td>Terraform أراد إعادة إنشاء الـ rules بسبب state قديم</td><td><code>terraform apply -refresh-only</code></td></tr>
+  <tr><td>7</td><td><code>egress = []</code> على الـ SGs أزال 9 قواعد egress</td><td>إزالة <code>egress = []</code> وإعادة إنشاء القواعد التسع</td></tr>
+  <tr><td>8</td><td>Flow Logs لا تصل إلى S3</td><td>شرط <code>s3:x-amz-acl</code> يتعارض مع <code>BucketOwnerEnforced</code> — أُزيل</td></tr>
+  <tr><td>9</td><td>Drift في service principals</td><td>إضافة <code>config-multiaccountsetup</code> و<code>account.amazonaws.com</code></td></tr>
+  <tr><td>10</td><td>تغيير أسماء الحسابات فشل</td><td>تفعيل trusted access لـ <code>account.amazonaws.com</code></td></tr>
+  <tr><td>11</td><td>حذف access key قبل الـ user قطع الصلاحية</td><td>استخدام root <code>login_session</code> لإكمال حذف الـ user</td></tr>
+  <tr><td>12</td><td>Dashboard كان ضمن Part 4</td><td>أُزيل (يخص Part 7)</td></tr>
+  <tr><td>13</td><td>Budget كان $20</td><td>أصبح <strong>$1</strong></td></tr>
+</table>
+
+<!-- ================= 5 ================= -->
+<h2>5. نتائج الفحص الحالية</h2>
+<table>
+  <tr><th>الفحص</th><th>النتيجة</th></tr>
+  <tr><td><code>terraform fmt -check</code> لكل الـ stacks</td><td><span class="badge pass">PASS</span></td></tr>
+  <tr><td><code>terraform validate</code> لكل الـ stacks</td><td><span class="badge pass">PASS</span></td></tr>
+  <tr><td>آخر <code>terraform plan</code></td><td><span class="badge pass">No changes</span> (قبل حذف الـ user)</td></tr>
+  <tr><td>Organization / OUs / Accounts</td><td><span class="badge pass">7 ACTIVE / 4 OUs</span></td></tr>
+  <tr><td>Identity Center</td><td><span class="badge pass">5 groups / 5 sets / 24 assignments</span></td></tr>
+  <tr><td>VPCs / Subnets / Flow Logs</td><td><span class="badge pass">3 / 15 / 3 ACTIVE</span></td></tr>
+  <tr><td>Trail + S3 delivery</td><td><span class="badge pass">Logging + Digest + Config objects</span></td></tr>
+  <tr><td>Config rules / Aggregator</td><td><span class="badge pass">3 rules / org aggregator</span></td></tr>
+  <tr><td>GuardDuty / Security Hub / Analyzer</td><td><span class="badge pass">ENABLED / READY / ACTIVE</span></td></tr>
+  <tr><td>IAM users</td><td><span class="badge pass">صفر</span></td></tr>
+  <tr><td>Budget</td><td><span class="badge pass">$0.00 من $1</span></td></tr>
+</table>
+
+<h3>ملخص حالات الاختبارات</h3>
+<table>
+  <tr><th>Part</th><th>PASS</th><th>OPEN / PARTIAL</th><th>NOT RUN / SKIPPED</th><th>ملاحظة</th></tr>
+  <tr><td>Part 1</td><td>11</td><td>1 (P1-09)</td><td>0</td><td>Root MFA للحسابات الستة</td></tr>
+  <tr><td>Part 2</td><td>12</td><td>1 (P2-13)</td><td>3 (P2-14..16)</td><td>اختبارات تفاعلية تحتاج مستخدم</td></tr>
+  <tr><td>Part 3</td><td>15</td><td>1 (P3-19)</td><td>4 (P3-15..18)</td><td>Flow Logs بدون traffic</td></tr>
+  <tr><td>Part 4</td><td>24</td><td>2 (P4-23، P4-28)</td><td>3 (P4-24، 26، 27)</td><td>SNS + Aggregator data</td></tr>
+</table>
+
+<h3>حالات مفتوحة (ليست فشلًا)</h3>
+<ol>
+  <li><strong>P1-09:</strong> Root MFA للحسابات الستة = <code>0</code>.</li>
+  <li><strong>P4-28:</strong> SNS subscription = <code>PendingConfirmation</code>.</li>
+  <li><strong>P3-19:</strong> Flow Logs ACTIVE لكن لا توجد objects لأن لا يوجد traffic (لا EC2).</li>
+  <li><strong>P4-23:</strong> الـ aggregator موجود لكن البيانات تتجمع مع الوقت.</li>
+  <li><strong>P2-13..16:</strong> تحتاج Identity Center user بشري.</li>
+  <li><strong>CIS v1.2.0:</strong> أُضيف تلقائيًا وحالته PENDING ولم يمكن تعطيله (AccessDenied من Security Tooling).</li>
+  <li><strong>Alarms:</strong> <code>lz-root-usage</code> و<code>lz-iam-policy-changes</code> في حالة ALARM — متوقع بسبب استخدام root وحذف الـ IAM user، وهو دليل أن الكشف يعمل.</li>
+</ol>
+
+<!-- ================= 6 ================= -->
+<h2 class="pagebreak">6. التكلفة</h2>
+<table>
+  <tr><th>البند</th><th>التكلفة</th></tr>
+  <tr><td>الحالي</td><td><strong>$0.00</strong></td></tr>
+  <tr><td>KMS CMK</td><td>~$1/شهر</td></tr>
+  <tr><td>S3 storage</td><td>pennies</td></tr>
+  <tr><td>Config rules</td><td>~$6/شهر بعد الـ trial (3 rules × حساب واحد)</td></tr>
+  <tr><td>GuardDuty</td><td>trial 30 يومًا ثم usage-based</td></tr>
+  <tr><td>Security Hub</td><td>trial 30 يومًا ثم per check</td></tr>
+  <tr><td>Alarms / Metrics</td><td>~$2.4/شهر</td></tr>
+  <tr><td>NAT / EC2 / Data events</td><td><strong>$0</strong></td></tr>
+</table>
+<div class="callout danger">
+  <strong>تنبيه:</strong> الـ Budget $1 هو حد تنبيه وليس سقفًا. بعد انتهاء التجارب، ستصل تنبيهات الـ Budget. نفّذ خطوات التصفير في القسم 7-E <strong>بعد</strong> انتهاء التقييم.
+</div>
+
+<!-- ================= 7 ================= -->
+<h2 class="pagebreak">7. المطلوب منك — خطوة بخطوة</h2>
+
+<h3>A) تأكيد اشتراك SNS (5 دقائق)</h3>
+<ol>
+  <li>افتح البريد <code>Ahmed.attia.my@gmail.com</code> (كل الـ aliases تصل إليه).</li>
+  <li>ابحث عن رسالة بعنوان <strong>AWS Notification - Subscription Confirmation</strong>.</li>
+  <li>اضغط <strong>Confirm subscription</strong>.</li>
+  <li>إذا لم تجدها أو انتهت صلاحيتها: سجّل الدخول إلى حساب <strong>ROWAD-Security-Tooling</strong> (<code>590132201685</code>)، ثم <strong>Amazon SNS → Topics → lz-security-alerts → Subscriptions</strong>، واختر الـ email ثم <strong>Request confirmation</strong>.</li>
+  <li>تأكد أن الحالة أصبحت <strong>Confirmed</strong>.</li>
+</ol>
+
+<h3>B) تفعيل Root MFA للحسابات الستة (30–45 دقيقة)</h3>
+<p>هذه أهم خطوة ناقصة. AWS لا توفر API لتفعيل Root MFA، لذلك يجب استخدام الـ console.</p>
+<p>لكل حساب من الستة (<code>842843772392</code>، <code>590132201685</code>، <code>298791239976</code>، <code>930088281257</code>، <code>672281861997</code>، <code>406387603361</code>):</p>
+<ol>
+  <li>افتح نافذة <strong>Incognito</strong> على <code>https://console.aws.amazon.com</code>.</li>
+  <li>اختر <strong>Root user</strong>.</li>
+  <li>اكتب <strong>Account ID</strong> ثم Next.</li>
+  <li>اضغط <strong>Forgot password?</strong> واكتب بريد الـ root alias ثم <strong>Send reset link</strong>.</li>
+  <li>افتح البريد واضغط الرابط، ثم أنشئ كلمة مرور جديدة: 14 حرفًا على الأقل، مع أحرف كبيرة وصغيرة وأرقام ورموز، وغير مستخدمة سابقًا.</li>
+  <li>سجّل الدخول كـ <strong>Root</strong>.</li>
+  <li>من قائمة الحساب أعلى اليمين → <strong>Security credentials</strong>.</li>
+  <li>تحت <strong>Multi-factor authentication (MFA)</strong> → <strong>Assign MFA device</strong>.</li>
+  <li>اسم الجهاز <code>root-mfa</code> → <strong>Authenticator app</strong> → امسح الـ QR.</li>
+  <li>اكتب كودين متتاليين → <strong>Add MFA</strong>.</li>
+  <li>اعمل Sign out ثم Sign in مرة أخرى للتأكد من طلب MFA.</li>
+  <li><strong>لا تنشئ Root access keys نهائيًا.</strong></li>
+</ol>
+<div class="callout warn">
+  كل الحسابات أُنشئت ببريد <code>Ahmed.attia.my+...@gmail.com</code>، لذلك كل رسائل إعادة التعيين تصل إلى صندوق واحد. راجع مجلد Spam إذا لم تصل.
+</div>
+
+<h3>C) سكرين شوتس التسليم</h3>
+<p>الـ checklist الكامل في <code>screenshots/README.md</code>. أهم الصور:</p>
+<ul>
+  <li>Organizations → Accounts (أسماء ROWAD)</li>
+  <li>OU tree</li>
+  <li>Budget $1 + alerts</li>
+  <li>Root MFA (management + حساب member واحد)</li>
+  <li>Identity Center groups / permission sets / assignments</li>
+  <li>VPCs + subnets + route tables + SGs + Flow Logs</li>
+  <li>Trail + bucket policy</li>
+  <li>Config rules / aggregator + GuardDuty + Security Hub FSBP + Analyzer + alarms</li>
+</ul>
+<p class="small muted">استخدم منطقة <code>us-east-1</code> في كل الصور، وأخفِ البريد وأرقام الـ keys قبل التسليم.</p>
+
+<h3>D) اختياري — إكمال P2-13..P2-16</h3>
+<ol>
+  <li><strong>IAM Identity Center → Settings → Authentication → Configure</strong> → اختر <strong>Require MFA</strong>.</li>
+  <li><strong>Users → Add user</strong> ثم أضفه إلى Group.</li>
+  <li>سجّل الدخول من <strong>AWS access portal URL</strong> واختبر: Developer يرى Dev/Sandbox فقط، Finance يرى Management فقط، Auditor read-only.</li>
+</ol>
+
+<h3>E) بعد التسليم — تصفير التكلفة</h3>
+<ol>
+  <li><strong>Config:</strong> Config → Rules → اختر الـ 3 org rules → <strong>Delete</strong>.</li>
+  <li><strong>GuardDuty:</strong> Security Tooling → GuardDuty → Settings → <strong>Disable GuardDuty</strong>.</li>
+  <li><strong>Security Hub:</strong> Security Tooling → Security Hub → Settings → <strong>Disable Security Hub</strong>.</li>
+  <li><strong>KMS:</strong> اتركه (حذفه يجعل الـ logs القديمة غير قابلة للقراءة).</li>
+  <li><strong>S3 + Trail:</strong> اتركهما (تكلفتهما pennies).</li>
+  <li><strong>Budget:</strong> اتركه $1.</li>
+</ol>
+
+<h3>F) إذا احتجت Terraform لاحقًا</h3>
+<p>الـ bootstrap user حُذف، لذلك لا توجد credentials حاليًا. لإعادة التفعيل:</p>
+<ol>
+  <li>سجّل الدخول كـ Root → <strong>IAM → Users → Create user</strong> باسم <code>lz-bootstrap-admin</code>.</li>
+  <li>أرفق <strong>AdministratorAccess</strong>.</li>
+  <li><strong>Security credentials → Create access key → CLI</strong>.</li>
+  <li>على الجهاز: <code>aws configure --profile lz-deployer</code> (Access key + Secret + region <code>us-east-1</code>).</li>
+  <li>شغّل: <code>$env:AWS_PROFILE='lz-deployer'</code> ثم <code>terraform plan</code>.</li>
+  <li><strong>بعد الانتهاء احذف الـ user والمفتاح مرة أخرى.</strong></li>
+</ol>
+
+<!-- ================= 8 ================= -->
+<h2 class="pagebreak">8. ملفات التسليم</h2>
+<table>
+  <tr><th>المسار</th><th>المحتوى</th></tr>
+  <tr><td><code>README.md</code></td><td>الحالة الكاملة + Known gaps + خطوات التشغيل</td></tr>
+  <tr><td><code>architecture/README.md</code></td><td>رسومات Mermaid: Org / Network / Logging / Access</td></tr>
+  <tr><td><code>policies/README.md</code></td><td>الـ policies المستخدمة وسبب تأجيل boundaries/SCPs</td></tr>
+  <tr><td><code>screenshots/README.md</code></td><td>checklist صور التسليم</td></tr>
+  <tr><td><code>documentation/phase-0-analysis.md</code></td><td>التحليل والتصميم والقرارات</td></tr>
+  <tr><td><code>documentation/team-integration-handoff.md</code></td><td>تسليم الفريق وحدود النطاق</td></tr>
+  <tr><td><code>terraform/</code></td><td>5 stacks + modules</td></tr>
+  <tr><td><code>tests/part-1..4-tests.md</code></td><td>خطط الاختبار والنتائج</td></tr>
+  <tr><td><code>tests/evidence/part1..4/</code></td><td>أدلة CLI حقيقية مُخفّاة</td></tr>
+  <tr><td><code>scripts/capture-evidence.ps1</code></td><td>سكربت جمع الأدلة</td></tr>
+</table>
+<p class="small muted">ملاحظة Git: المشروع عليه commitان قديمان، وكل عمل هذا التقرير غير مُعمّل commit بعد.</p>
+
+<!-- ================= 9 ================= -->
+<h2>9. ملاحظات المراجعة</h2>
+<ul>
+  <li>أُضيفت مجلدات <code>architecture/</code> و<code>policies/</code> و<code>screenshots/</code> لأنها كانت مذكورة في README وغير موجودة — كانت فجوة في التسليم.</li>
+  <li>صُححت كل الإشارات القديمة ($20، dashboard، reference implementation، أسماء lz-*) في الوثائق والاختبارات.</li>
+  <li>حُجبت أرقام الحسابات والبريد من ملفات الأدلة و<code>terraform.tfvars.example</code>.</li>
+  <li>كل ملفات الحالة والـ plans محمية بواسطة <code>.gitignore</code>.</li>
+</ul>
+<div class="callout">
+  <strong>أولويات ما قبل 4 ديسمبر:</strong> تأكيد SNS → Root MFA للحسابات الستة → سكرين شوتس التسليم.
+</div>
+
+</body>
+</html>

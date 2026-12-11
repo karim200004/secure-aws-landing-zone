@@ -1,0 +1,18 @@
+# Copy this file to terraform.tfvars and replace the placeholders.
+
+aws_region = "us-east-1"
+
+account_ids = {
+  management       = "000000000000"
+  log_archive      = "000000000000"
+  security_tooling = "000000000000"
+  shared_services  = "000000000000"
+  production       = "000000000000"
+  development      = "000000000000"
+  sandbox          = "000000000000"
+}
+
+account_role_name = "OrganizationAccountAccessRole"
+
+# Must be globally unique. Include the Log Archive account ID.
+log_bucket_name = "lz-log-archive-000000000000-us-east-1"

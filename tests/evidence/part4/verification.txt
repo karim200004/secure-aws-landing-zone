@@ -1,0 +1,122 @@
+﻿# Part 4 evidence - captured 2026-12-03T03:49:55.0152635+02:00
+
+## Trail
+[
+    {
+        "Name": "lz-org-trail",
+        "IsOrganizationTrail": true,
+        "IsMultiRegion": true,
+        "LogFileValidation": true,
+        "S3": "lz-log-archive-<ACCOUNT_ID>-us-east-1",
+        "KmsKey": "arn:aws:kms:us-east-1:<ACCOUNT_ID>:key/06737e0e-21b8-424e-ab08-d672cb5c1dc5",
+        "CloudWatch": "arn:aws:logs:us-east-1:<ACCOUNT_ID>:log-group:/aws/cloudtrail/lz-org-trail:*"
+    }
+]
+
+## Trail status
+{
+    "IsLogging": true,
+    "LatestDeliveryTime": "2026-12-03T03:48:22.054000+02:00"
+}
+
+## Log streams
+[
+    "o-2qxrshsc7f_454911205192_CloudTrail_us-east-1_4",
+    "o-2qxrshsc7f_454911205192_CloudTrail_us-east-1_2",
+    "o-2qxrshsc7f_406387603361_CloudTrail_us-east-1_4",
+    "o-2qxrshsc7f_672281861997_CloudTrail_us-east-1_2",
+    "o-2qxrshsc7f_842843772392_CloudTrail_us-east-1_4"
+]
+
+## Organization Config rules
+lz-cloudtrail-enabled	lz-root-access-key-check	lz-s3-public-read-prohibited
+
+## Alarms
+[
+    {
+        "Name": "lz-config-changes",
+        "State": "OK"
+    },
+    {
+        "Name": "lz-console-login-without-mfa",
+        "State": "OK"
+    },
+    {
+        "Name": "lz-iam-policy-changes",
+        "State": "OK"
+    },
+    {
+        "Name": "lz-root-usage",
+        "State": "ALARM"
+    },
+    {
+        "Name": "lz-scp-changes",
+        "State": "OK"
+    },
+    {
+        "Name": "lz-unauthorized-api-calls",
+        "State": "OK"
+    }
+]
+
+## Delegated administrators
+[
+    {
+        "Id": "<ACCOUNT_ID>",
+        "Status": "ACTIVE"
+    }
+]
+
+## Security Hub standards
+[
+    {
+        "Arn": "arn:aws:securityhub:::ruleset/cis-aws-foundations-benchmark/v/1.2.0",
+        "Status": "PENDING"
+    },
+    {
+        "Arn": "arn:aws:securityhub:us-east-1::standards/aws-foundational-security-best-practices/v/1.0.0",
+        "Status": "READY"
+    }
+]
+
+## GuardDuty
+{
+    "Status": "ENABLED",
+    "Frequency": "SIX_HOURS"
+}
+
+## Access Analyzer
+[
+    {
+        "Name": "lz-org-analyzer",
+        "Type": "ORGANIZATION",
+        "Status": "ACTIVE"
+    }
+]
+
+## Config aggregator
+[
+    {
+        "Name": "lz-org-aggregator",
+        "Org": {
+            "RoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/lz-config-aggregator",
+            "AllAwsRegions": true
+        }
+    }
+]
+
+## SNS subscriptions
+[
+    {
+        "Protocol": "email",
+        "Arn": "PendingConfirmation"
+    }
+]
+
+## S3 delivery counts
+Total objects: 2172
+CloudTrail objects: 1926
+CloudTrail-Digest objects: 954
+Config objects: 245
+Flow Log objects: 0
+
